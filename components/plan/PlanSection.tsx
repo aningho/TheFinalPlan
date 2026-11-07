@@ -53,11 +53,11 @@ export function CostBadge({ kind }: { kind: "verified" | "estimate" }) {
       className={cn(
         "inline-flex shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide",
         kind === "verified"
-          ? "bg-accent-soft text-ink  "
-          : "bg-white/70 text-muted ",
+          ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
+          : "border border-violet-200 bg-violet-50 text-violet-700",
       )}
     >
-      {kind === "verified" ? "verified" : "est."}
+      {kind === "verified" ? "found" : "estimate"}
     </span>
   );
 }

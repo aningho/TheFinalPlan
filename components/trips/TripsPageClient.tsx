@@ -302,9 +302,9 @@ export function TripsPageClient() {
                   className={cn(
                     "mt-2 inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-semibold",
                     budgetStatus === "over"
-                      ? "border border-primary bg-white text-ink"
+                      ? "border border-amber-300 bg-amber-50 text-amber-800"
                       : budgetStatus === "within"
-                        ? "bg-accent-soft text-ink"
+                        ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
                         : "bg-white/60 text-muted",
                   )}
                 >

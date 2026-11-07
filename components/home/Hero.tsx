@@ -38,12 +38,12 @@ export function Hero() {
 
           <h1 className="mt-5 text-5xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-6xl lg:text-7xl">
             Where to{" "}
-            <span className="relative inline-block font-script font-semibold italic text-[#404040]">
+            <span className="relative inline-block font-script font-semibold italic text-primary">
               next?
               <svg
                 aria-hidden="true"
                 viewBox="0 0 150 16"
-                className="absolute -bottom-2 left-0 h-3.5 w-full overflow-visible text-[#0A0A0A]"
+                className="absolute -bottom-2 left-0 h-3.5 w-full overflow-visible text-primary"
               >
                 <path
                   d="M4 12 C 34 3, 84 3, 146 9"
@@ -54,12 +54,12 @@ export function Hero() {
                 />
               </svg>
             </span>
-            <span className="relative ml-3 hidden h-10 w-10 align-middle text-[#0A0A0A] sm:inline-block">
+            <span className="relative ml-3 hidden h-10 w-10 align-middle text-primary sm:inline-block">
               <Send className="absolute left-0 top-0 h-7 w-7 -rotate-12" aria-hidden="true" />
               <svg
                 aria-hidden="true"
                 viewBox="0 0 80 30"
-                className="absolute left-2 top-6 h-6 w-20 text-[#A1A1AA]"
+                className="absolute left-2 top-6 h-6 w-20 text-primary/60"
               >
                 <path
                   d="M2 8 C 24 24, 48 25, 76 6"
@@ -115,7 +115,7 @@ export function Hero() {
               <img
                 src="/hero.svg"
                 alt="Illustration of a traveller with a backpack looking over a Greek-island-style sea view, beside a signpost reading Explore, Discover, Travel, Repeat."
-                className="h-auto w-full grayscale contrast-[0.95]"
+                className="h-auto w-full"
                 width={880}
                 height={680}
               />
