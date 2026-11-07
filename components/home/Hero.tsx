@@ -74,7 +74,7 @@ export function Hero() {
           </h1>
 
           <p className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            Let TripWise plan your perfect journey — personalized, safe and unforgettable.
+            Let WanderWise plan your perfect journey — personalized, safe and unforgettable.
             Tell us as much or as little as you like.
           </p>
 

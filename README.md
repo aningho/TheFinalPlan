@@ -1,6 +1,6 @@
-# TripWise
+# WanderWise
 
-TripWise is an AI travel planner built with **Next.js App Router + TypeScript + Tailwind CSS**.
+WanderWise is an AI travel planner built with **Next.js App Router + TypeScript + Tailwind CSS**.
 It turns a few optional preferences into destination ideas or a full day-by-day plan, with a
 budget, safety notes, a checklist, a map and editable activities.
 
@@ -41,7 +41,7 @@ GEMINI_MODEL=gemini-3.6-flash
 GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite
 TAVILY_API_KEY=...
 MOCK_AI=false
-NEXT_PUBLIC_APP_NAME=TripWise
+NEXT_PUBLIC_APP_NAME=WanderWise
 ```
 
 Both keys are server-only and are never bundled into the browser. Gemini generates structured
@@ -122,7 +122,7 @@ In Supabase:
 
 The UI only talks to [`lib/trips`](lib/trips):
 
-- **Guest:** localStorage, same keys as before (`tripwise:trips` and per-trip checklist keys).
+- **Guest:** localStorage, same keys as before (`wanderwise:trips` and per-trip checklist keys).
   Guest plans still generate and open normally.
 - **Signed in:** the `trips` table through the browser Supabase client. RLS prevents reading
   or changing another account’s rows.
@@ -134,7 +134,7 @@ The UI only talks to [`lib/trips`](lib/trips):
 - A guest clicking **Save** gets a dialog: sign in, create an account, or keep the trip on this
   device. The pending plan is kept in `sessionStorage` while logging in, then saved to the
   account when the user returns.
-- On first login, if local guest trips exist, TripWise offers to import them. Successful
+- On first login, if local guest trips exist, WanderWise offers to import them. Successful
   imports are removed from localStorage; failures stay there and are reported.
 - `/trips` has loading skeletons, an empty state, optimistic rename/delete with rollback, a
   delete confirmation dialog, duplicate, and cloud/local source labels.
@@ -144,7 +144,7 @@ The UI only talks to [`lib/trips`](lib/trips):
 1. Create two test accounts, **A** and **B**.
 2. Sign in as A and save a trip. Copy its `/plan/<uuid>` URL.
 3. In a second browser profile (or after signing out), sign in as B.
-4. Open A’s URL. The cloud lookup returns no row and TripWise shows **Trip not found**.
+4. Open A’s URL. The cloud lookup returns no row and WanderWise shows **Trip not found**.
 5. In the browser console as B, run:
 
 ```js
@@ -242,7 +242,7 @@ proxy.ts                   Next.js 16 session refresh
 - `.env.local` is gitignored. Gemini and Tavily keys are read only by server route handlers.
 - Free text is capped and treated as data in prompts; Tavily notes are treated as untrusted
   data too.
-- Booking links are search links only. TripWise never books or takes payments.
+- Booking links are search links only. WanderWise never books or takes payments.
 - Model-generated source URLs are replaced by Tavily’s sanitized sources.
 - Guest trips are device-local. Cloud trips are removed from localStorage after a successful
   cloud save, which matters on shared computers.

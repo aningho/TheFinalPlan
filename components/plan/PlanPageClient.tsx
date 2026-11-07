@@ -13,7 +13,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { PlanView } from "@/components/plan/PlanView";
 import { Modal } from "@/components/ui/Modal";
 
-const PENDING_KEY = "tripwise:pending-save";
+const PENDING_KEY = "wanderwise:pending-save";
 
 type PendingSave = {
   plan: TripPlan;

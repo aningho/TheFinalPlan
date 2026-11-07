@@ -515,7 +515,7 @@ export function PlanView({
           <PlanSection
             id="booking"
             title="Booking help"
-            subtitle="Search links only. TripWise never books, pays or stores payment details."
+            subtitle="Search links only. WanderWise never books, pays or stores payment details."
             icon={Ticket}
           >
             <div className="grid gap-2 sm:grid-cols-3">
@@ -541,7 +541,7 @@ export function PlanView({
             </div>
             <p className="mt-3 rounded-xl bg-white/45 p-2.5 text-[10px] leading-relaxed text-muted ">
               Verify dates, prices and cancellation rules on the provider&apos;s site. Booking is
-              always completed outside TripWise.
+              always completed outside WanderWise.
             </p>
           </PlanSection>
 

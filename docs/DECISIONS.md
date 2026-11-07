@@ -1,4 +1,4 @@
-# Decisions made while building TripWise
+# Decisions made while building WanderWise
 
 These are the choices I made where the brief left room. Change any of them freely.
 
@@ -92,7 +92,7 @@ These are the choices I made where the brief left room. Change any of them freel
   “Not this one” clicks don’t bounce back to a place already rejected. Starting a new
   Surprise Me clears the list.
 - **Advanced Mode defaults ON on desktop.** On a first mobile visit with no saved preference,
-  it collapses to Simple. The user’s choice is stored in `tripwise:advanced`.
+  it collapses to Simple. The user’s choice is stored in `wanderwise:advanced`.
 - **The “More interests” popup is a native `<dialog>`**, giving focus handling and Escape
   behaviour for free without a focus-trap dependency.
 - **Interest cap is 5 in the UI** but the server allows 20. The UI shows a friendly notice

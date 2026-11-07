@@ -2,9 +2,13 @@ import type { TripPlan } from "@/lib/schemas/plan";
 import type { TripRequest } from "@/lib/schemas/tripRequest";
 import { titleForPlan } from "@/lib/utils";
 import { TripsError, type SavedTrip, type SaveTripInput } from "@/lib/trips/types";
+import { migrateLegacyStorage } from "@/lib/storageMigration";
 
-const TRIPS_KEY = "tripwise:trips";
-const CHECKLIST_PREFIX = "tripwise:checklist:";
+// Browser bundles run this before any component effect reads storage.
+migrateLegacyStorage();
+
+const TRIPS_KEY = "wanderwise:trips";
+const CHECKLIST_PREFIX = "wanderwise:checklist:";
 
 type GuestTripRecord = {
   id: string;

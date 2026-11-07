@@ -186,7 +186,7 @@ export function PlannerForm() {
     <>
       <form
         onSubmit={handleSubmit}
-        aria-label="TripWise planner"
+        aria-label="WanderWise planner"
         className="glass relative p-3 sm:p-5 lg:p-6"
       >
         <div className="flex flex-wrap items-center gap-3">

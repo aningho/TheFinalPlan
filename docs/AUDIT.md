@@ -7,14 +7,14 @@ Recorded before any code changes on branch `final-changes`.
 - `npm run build`: passes.
 - `npm run lint`: passes with no warnings.
 - `npm test`: 6 files, 28 tests, all passing.
-- Local storage keys and UI copy still use **TripWise**.
+- Local storage keys and UI copy still use **WanderWise**.
 - Theme is monochrome black/white. Dark mode is already removed.
 
 ## Feature audit
 
 | Feature | Status | Notes / work needed |
 |---|---|---|
-| Rename to WanderWise | Missing | `package.json`, `APP_NAME`, UI copy, prompts, docs, localStorage keys and event names all use TripWise. Needs a client-only migration of old keys. |
+| Rename to WanderWise | Missing | `package.json`, `APP_NAME`, UI copy, prompts, docs, localStorage keys and event names all use WanderWise. Needs a client-only migration of old keys. |
 | Blue / lavender / violet theme | Missing | `app/globals.css`, Tailwind shadow tokens, background blobs, hero colors, map filter and budget chart are monochrome. |
 | Dark mode removed | Already done | No theme provider, toggle, `dark:` classes or `prefers-color-scheme` in source. Keep it that way. |
 | Separate Home / Planner pages | Missing | `/` renders `Hero + PlannerForm + FeatureStrip`; there is no `/planner` route and nav links to `/#planner`. |

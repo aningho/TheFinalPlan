@@ -69,10 +69,10 @@ export function TripsPageClient() {
     };
 
     load();
-    window.addEventListener("tripwise:trips-changed", load);
+    window.addEventListener("wanderwise:trips-changed", load);
     return () => {
       active = false;
-      window.removeEventListener("tripwise:trips-changed", load);
+      window.removeEventListener("wanderwise:trips-changed", load);
     };
   }, []);
 

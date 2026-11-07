@@ -12,12 +12,12 @@ export default function AboutPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
       <header className="glass p-6 sm:p-8">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">About TripWise</p>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">About WanderWise</p>
         <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-ink">
           A calmer way to plan a trip
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
-          TripWise is a learning project that turns a short form into a realistic travel plan. It
+          WanderWise is a learning project that turns a short form into a realistic travel plan. It
           asks only what matters, makes sensible assumptions when fields are empty, and shows those
           assumptions instead of hiding them.
         </p>
@@ -48,7 +48,7 @@ export default function AboutPage() {
           {
             icon: HeartHandshake,
             title: "No booking pressure",
-            text: "TripWise only provides search links. It never books, takes payment or stores payment details.",
+            text: "WanderWise only provides search links. It never books, takes payment or stores payment details.",
           },
           {
             icon: Lightbulb,
@@ -93,7 +93,7 @@ export default function AboutPage() {
       </div>
 
       <p className="mt-6 text-[10px] leading-relaxed text-muted">
-        TripWise is not a travel agency or a safety authority. Verify prices, opening hours, entry
+        WanderWise is not a travel agency or a safety authority. Verify prices, opening hours, entry
         rules and local advice before booking. The hero illustration is a custom placeholder and is
         safe to replace.
       </p>

@@ -1,6 +1,6 @@
-# TripWise design notes
+# WanderWise design notes
 
-TripWise uses one **light, monochrome** theme: white and warm-gray surfaces, near-black text
+WanderWise uses one **light, monochrome** theme: white and warm-gray surfaces, near-black text
 and black as the only accent. The same glass cards, spacing, rounded corners, icons and
 animations remain from the original travel-dream design.
 
