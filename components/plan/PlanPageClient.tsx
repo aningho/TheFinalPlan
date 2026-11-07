@@ -233,7 +233,7 @@ export function PlanPageClient({ id }: { id: string }) {
             only in the browser where they were created.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
-            <Link href="/#planner" className="btn-primary">
+            <Link href="/planner" className="btn-primary">
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               Plan a new trip
             </Link>

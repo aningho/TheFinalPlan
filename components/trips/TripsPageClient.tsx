@@ -163,7 +163,7 @@ export function TripsPageClient() {
               : "Saved on this device. Sign in to save trips to your account and sync them."}
           </p>
         </div>
-        <Link href="/#planner" className="btn-primary text-xs">
+        <Link href="/planner" className="btn-primary text-xs">
           <Plus className="h-4 w-4" aria-hidden="true" />
           Plan a new trip
         </Link>
@@ -201,7 +201,7 @@ export function TripsPageClient() {
             Generate a plan and save it. Guests keep trips on this device; signed-in travellers
             keep them in their account.
           </p>
-          <Link href="/#planner" className="btn-primary mt-5 text-xs">
+          <Link href="/planner" className="btn-primary mt-5 text-xs">
             Start planning
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>

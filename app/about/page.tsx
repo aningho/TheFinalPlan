@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   HeartHandshake,
@@ -7,6 +8,14 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+
+import { APP_NAME } from "@/lib/appName";
+
+export const metadata: Metadata = {
+  title: `About · ${APP_NAME}`,
+  description:
+    "How WanderWise turns a short form into a realistic, safety-aware travel plan — and the limits of AI travel advice.",
+};
 
 export default function AboutPage() {
   return (
@@ -84,7 +93,7 @@ export default function AboutPage() {
       </section>
 
       <div className="mt-5 flex flex-wrap gap-2">
-        <Link href="/#planner" className="btn-primary text-xs">
+        <Link href="/planner" className="btn-primary text-xs">
           Plan a trip
         </Link>
         <Link href="/safety" className="btn-secondary text-xs">

@@ -35,7 +35,7 @@ export function Footer() {
             <ul className="mt-3 space-y-2 text-sm text-muted">
               <li><Link className="hover:text-accent" href="/safety">Safety &amp; advisories</Link></li>
               <li><Link className="hover:text-accent" href="/about">About WanderWise</Link></li>
-              <li><Link className="hover:text-accent" href="/#planner">Plan a trip</Link></li>
+              <li><Link className="hover:text-accent" href="/planner">Plan a trip</Link></li>
             </ul>
           </div>
 

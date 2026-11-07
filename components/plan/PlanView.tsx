@@ -244,7 +244,7 @@ export function PlanView({
           My Trips
         </Link>
         <div className="flex flex-wrap items-center gap-1.5">
-          <Link href="/#planner" className="text-xs font-semibold text-muted hover:text-accent">
+          <Link href="/planner" className="text-xs font-semibold text-muted hover:text-accent">
             Edit preferences
           </Link>
           <span className="text-muted/40">·</span>
