@@ -202,7 +202,7 @@ export function BudgetSection({
                     <td className="py-2.5 text-right tabular-nums text-ink">
                       <span className="inline-flex items-center gap-1">
                         {formatINR(line.perPerson.amount)}
-                        <CostBadge kind={line.perPerson.kind} />
+                        <CostBadge kind={line.perPerson.kind} status={line.priceStatus} />
                       </span>
                     </td>
                     <td className="py-2.5 text-right tabular-nums text-muted">

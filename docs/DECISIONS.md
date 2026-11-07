@@ -2,6 +2,50 @@
 
 These are the choices I made where the brief left room. Change any of them freely.
 
+## Change request #3 (final combined request)
+
+- **The codebase was newer than the prompt implied.** It already had Supabase auth, the
+  `trips` table, `lib/trips`, the import dialog and the Simple Mode three-column fix. Part 4 was
+  verified and needed no code change. Dark mode was already gone.
+- **Auth was split, not duplicated.** `/login` is sign-in only; `/signup` owns confirmation and
+  resend. Both validate `next` through one `safeNextPath` function, which is unit-tested.
+- **Guests get sessionStorage, not localStorage.** New guest plans are kept for the current tab
+  so a refresh works, but a successful cloud save removes every same-id guest copy. Old
+  `wanderwise:trips` localStorage data is still read so it can be imported after login.
+- **Saving is account-only.** The old “Keep on this device only” button was removed. Guests see
+  the “Sign in to save this trip” dialog; the pending plan is kept in sessionStorage and saved
+  automatically after login.
+- **`/trips` never redirects.** Signed-out visitors get the explanation page, benefits list and
+  links. A skeleton is shown until the auth state is known, so signed-in users never see a
+  flash of the signed-out page.
+- **The one-time key migration is generic.** Instead of listing individual old keys, it copies
+  every `tripwise:` key in localStorage/sessionStorage to `wanderwise:` and removes the old key.
+  It never overwrites a new key that already exists and runs at browser module load only.
+- **Enrichment is additive.** The base plan route is unchanged. Three separate endpoints run in
+  parallel after the plan renders; each returns `found` / `estimate` / `NA` values and a
+  `checkedAt` date. Missing keys or bad Gemini JSON return a calm NA response rather than
+  failing the page.
+- **Tavily domain lists live in `lib/ai/sources.ts`.** MakeMyTrip is the priority source; the
+  fallbacks match the brief. Extract is used only when search snippets are under 600
+  characters in total.
+- **Booking links are sanitised.** A hotel/transport link must either appear in Tavily's source
+  list or be an exact MakeMyTrip category URL. No guessed deep links, affiliate IDs or
+  tracking parameters were added.
+- **Hotel choice updates the plan, not just the screen.** Choosing a hotel rewrites the first
+  accommodation entry, the first “stay” itinerary item, and the budget accommodation line.
+  Transport choice updates the matching leg and budget line. Food enrichment writes real place
+  names into the food plan and matching itinerary items, then updates the food line when at
+  least two real prices exist.
+- **The budget line schema gained an optional `priceStatus`.** Budget badges now show
+  `found`, `estimate` or `NA` with a tooltip; old AI output still validates because the field is
+  optional.
+- **The hero SVG was recoloured, not replaced.** A luminance-to-palette pass restored the sky,
+  sun, sea, sand, wooden signs and traveller colours without changing the illustration's
+  geometry.
+- **No sitemap existed, so none was added.** Every route that previously lacked metadata now has
+  a title and description, using small `layout.tsx` files for the client-only pages.
+
+
 ## Change request #2
 
 - **One monochrome light theme.** I removed the theme toggle, theme script, theme storage key,

@@ -40,10 +40,10 @@ import { cn, errorMessage } from "@/lib/utils";
 import { DaySection } from "@/components/plan/DaySection";
 import { BudgetSection } from "@/components/plan/BudgetSection";
 import {
-  AccommodationSection,
-  FoodSection,
-  TransportSection,
-} from "@/components/plan/LogisticsSections";
+  FoodDetailsSection,
+  HotelsSection,
+  TransportDetailsSection,
+} from "@/components/plan/EnrichmentSections";
 import { SafetySection } from "@/components/plan/SafetySection";
 import { Checklist } from "@/components/plan/Checklist";
 import { WhatIfPanel } from "@/components/plan/WhatIfPanel";
@@ -85,6 +85,7 @@ export function PlanView({
   saveStatus,
   saveError,
   savedLabel,
+  isGuest,
 }: {
   trip: SavedTrip;
   onPlanChange: (plan: TripPlan) => void;
@@ -93,6 +94,7 @@ export function PlanView({
   saveStatus: "idle" | "saving" | "saved" | "error";
   saveError: string;
   savedLabel: string;
+  isGuest: boolean;
 }) {
   const plan = trip.plan;
   const router = useRouter();
@@ -238,6 +240,18 @@ export function PlanView({
         steps={GENERATION_STEPS}
       />
 
+      {isGuest ? (
+        <div className="no-print glass mb-3 flex flex-wrap items-center justify-between gap-2 border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900">
+          <p>You&apos;re not signed in. Sign in to save this trip.</p>
+          <Link
+            href={`/login?next=${encodeURIComponent(`/plan/${trip.id}`)}`}
+            className="font-semibold text-primary underline-offset-2 hover:underline"
+          >
+            Sign in
+          </Link>
+        </div>
+      ) : null}
+
       <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
         <Link href="/trips" className="btn-secondary text-xs">
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -289,7 +303,7 @@ export function PlanView({
             </button>
             <button type="button" onClick={onSave} className="btn-primary px-3 py-2.5 text-xs">
               <BookmarkPlus className="h-3.5 w-3.5" aria-hidden="true" />
-              Save
+              {isGuest ? "Save to My Trips" : "Save"}
             </button>
             <details className="relative">
               <summary className="btn-secondary list-none text-xs [&::-webkit-details-marker]:hidden">
@@ -469,9 +483,13 @@ export function PlanView({
           <WhatIfPanel plan={plan} onUpdated={handleWhatIf} />
 
           <DaySection plan={plan} changed={changed} onPlanChange={onPlanChange} />
-          <TransportSection plan={plan} />
-          <AccommodationSection plan={plan} />
-          <FoodSection plan={plan} />
+          <TransportDetailsSection
+            plan={plan}
+            request={trip.request}
+            onPlanChange={onPlanChange}
+          />
+          <HotelsSection plan={plan} request={trip.request} onPlanChange={onPlanChange} />
+          <FoodDetailsSection plan={plan} request={trip.request} onPlanChange={onPlanChange} />
           <BudgetSection
             plan={plan}
             onPlanChange={onPlanChange}
