@@ -54,7 +54,7 @@ the nature of the what-if change.
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 const response = await ai.models.generateContent({
-  model: process.env.GEMINI_MODEL || "gemini-3.6-flash",
+  model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
   contents: JSON.stringify({ today, payload, research }),
   config: {
     systemInstruction: SYSTEM_PROMPT,
@@ -91,7 +91,7 @@ trustworthy; the API routes replace them with Tavily's source list.
 
 ### Model
 
-The default is **`gemini-3.6-flash`**, with **`gemini-3.5-flash-lite`** as
+The default is **`gemini-3.5-flash-lite`**, with **`gemini-3.6-flash`** as
 `GEMINI_FALLBACK_MODEL`. Change either in `.env.local` to a model available to your account
 that supports structured output. The model name is never hardcoded into a component.
 
@@ -104,8 +104,9 @@ policy then made the UI look stuck at the final progress step. The app now:
 - caps each request at 90 seconds,
 - and makes one automatic fallback attempt on 404/429/5xx.
 
-A live plan with `gemini-3.6-flash` completed in about 48 seconds, discovery in about 24
-seconds, and safety in about 5 seconds. Free-tier latency can vary.
+In an earlier live test with `gemini-3.6-flash`, a plan completed in about 48 seconds,
+discovery in about 24 seconds, and safety in about 5 seconds. Free-tier latency can vary by
+model and region.
 
 Check the current model list and free-tier limits at:
 
