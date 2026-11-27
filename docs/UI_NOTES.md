@@ -93,7 +93,7 @@ needs deleting.
 |---|---|---|
 | 0 audit + dialog fix | complete | `Design Phase 0: audit and dialog fix` |
 | 1 foundation | complete | `Design Phase 1: design tokens and shared UI kit` |
-| 2 shell | pending | |
+| 2 shell | complete | `Design Phase 2: navbar, footer and feedback UI` |
 | 3 home | pending | |
 | 4 planner | pending | |
 | 5 remaining pages | pending | |
@@ -137,6 +137,31 @@ All clear WCAG AA (4.5:1).
 
 At 375 px the navbar "Sign In" button is 48 px tall because the label wraps onto two lines.
 Fix it as part of the shell work, not by shrinking the text below a readable size.
+
+## Phase 2 — global shell
+
+**Navbar.** Floating glass pill, `top-4`, max width 1152 px. On scroll it adds a stronger
+shadow/blur and shrinks padding only, so nothing below shifts. The active link is a violet pill
+that slides between links via a shared `layoutId`. Sign In uses the gradient button. The account
+dropdown fades and scales, closes on outside click and Escape. Mobile gets a glass sheet with
+44 px tap targets, a focus trap, Escape to close, and it closes on route change.
+
+The 375 px Sign In wrap from Phase 1 is fixed with `whitespace-nowrap` and a non-shrinking icon.
+
+**Footer.** Four-column glass card: brand + tagline, Explore links, Plan safely links, and an
+emergency card ("Emergency in India 112 · Ambulance 108"). Stacks to two columns on tablet and
+one on mobile. Links sit in labelled `<nav>` elements.
+
+**Feedback UI.** `Modal` and `GenerationOverlay` are restyled onto the tokens; their focus,
+Escape and scroll-lock logic is unchanged. `TripsPageClient` loading states use the shimmer
+`Skeleton`. New `app/not-found.tsx` ("This page took a wrong turn" + Start planning) and
+`app/error.tsx` (Retry + Back home).
+
+### Checks
+
+Build and lint pass. No console errors. axe-core: 0 violations on `/` and on the kit.
+Mobile menu verified with keyboard: opens, focus stays inside, Escape closes it.
+
 
 
 ### Note on the brief
