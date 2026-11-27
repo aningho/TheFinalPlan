@@ -22,9 +22,13 @@ type RevealProps = {
 /**
  * Fade-and-rise on scroll, once.
  *
- * `whileInView` with `once: true` means the animation runs a single time and
- * then stops observing, so there is no ongoing cost. With reduced motion the
- * element renders as plain content with no transform, only a short fade.
+ * `whileInView` with `once: true` runs a single time, then stops observing, so
+ * there is no ongoing cost. With reduced motion it renders as plain content
+ * with no transform, only a short fade.
+ *
+ * Every instance carries `data-reveal`. app/layout.tsx includes a <noscript>
+ * rule that forces those elements visible, so readers without JavaScript see
+ * the full page instead of empty space.
  */
 export function Reveal({
   children,
@@ -41,6 +45,7 @@ export function Reveal({
 
   return (
     <MotionTag
+      data-reveal=""
       className={cn(className)}
       initial={reduced ? { opacity: 0 } : { opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}

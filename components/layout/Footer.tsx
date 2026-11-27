@@ -6,7 +6,7 @@ import { GlassCard } from "@/components/wander";
 
 export function Footer() {
   return (
-    <footer className="no-print relative mt-16 px-4 pb-8 sm:px-5">
+    <footer className="no-print relative px-4 pb-8 sm:px-5">
       <GlassCard className="mx-auto max-w-[1152px] p-6 sm:p-8">
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           <div>

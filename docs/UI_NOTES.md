@@ -94,9 +94,55 @@ needs deleting.
 | 0 audit + dialog fix | complete | `Design Phase 0: audit and dialog fix` |
 | 1 foundation | complete | `Design Phase 1: design tokens and shared UI kit` |
 | 2 shell | complete | `Design Phase 2: navbar, footer and feedback UI` |
-| 3 home | pending | |
+| 3 home | complete | `Design Phase 3: hero, ideas strip and bento grid` |
 | 4 planner | pending | |
 | 5 remaining pages | pending | |
+
+## Phase 3 — home page
+
+Structure is now `Hero → IdeasStrip → FeatureBento → HowItWorks → HomeCta`. All original
+copy is unchanged; the "Why WanderWise" and "How it works" content moved into their own
+components (`FeatureBento`, `HowItWorks`), and `FeatureStrip` was removed.
+
+**Hero.** Two columns on desktop, stacked on mobile. Glass eyebrow pill with a pulsing dot.
+The underline under "next?" draws itself with a `pathLength` animation, and a paper plane
+loops slowly along a dashed path. Trust chips stagger in. The illustration is a `next/image`
+with `priority` and fixed width/height, so there is no layout shift.
+
+Parallax is bounded to 8 px, driven by `pointerType === "mouse"` only, and disabled with
+reduced motion. The two floating badges and the decorative sample plan card only appear in
+the two-column layout (`lg` and up): in the stacked layout they would sit on top of the
+artwork. The sample card is `aria-hidden` and labelled "Sample, not real data".
+
+`SamplePlanCard` is loaded with `next/dynamic`, so its animation code is not in the hero's
+first paint.
+
+**Ideas strip.** CSS-keyframe marquee of interest labels only. It pauses on hover and becomes
+a static wrapped row under reduced motion.
+
+**Bento grid.** 12 columns on desktop (7+5, then 4+4+4), 2 on tablet, 1 on mobile. Each card
+keeps its original title and text and adds one `aria-hidden` illustration: a mini timeline,
+a stacked budget bar with a "Within budget" `StatusChip`, a pulsing shield with alert rows,
+dietary chips, and a small avatar/copy/share cluster.
+
+### Checks
+
+Build and lint pass. Production console is clean. axe-core: 0 violations.
+No horizontal scroll at 375, 768, 1280 or 1536 px.
+`overflow-x-clip` on the hero contains its glow; the marquee is contained by
+`overflow-hidden` (verified: track 2107 px inside a 375 px viewport).
+
+**Bundle (`/`), measured by `scripts/measure-gzip.mjs` against a worktree at the Phase 0
+commit:**
+
+| Metric | Before | After | Change |
+|---|---|---|---|
+| gzip | 291.9 kB | 325.7 kB | **+33.8 kB** |
+| raw | 971.5 kB | 1069.3 kB | +97.8 kB |
+
+Next 16 no longer prints "First Load JS", which is a gzipped figure, so the gzip row is the
+comparable number. +33.8 kB is inside the ~60 kB budget.
+
 
 ## Phase 1 — foundation
 

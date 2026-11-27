@@ -40,6 +40,14 @@ export default function RootLayout({
     <html lang="en" data-scroll-behavior="smooth">
       <body className={`${jakarta.variable} ${caveat.variable} font-sans antialiased`}>
         <AuthProvider>
+          {/*
+            Scroll-reveal sections start transparent for the fade-in. If
+            JavaScript never runs, force them visible so the page is still
+            readable instead of showing blank sections.
+          */}
+          <noscript>
+            <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
+          </noscript>
           <Aurora />
           <Navbar />
           <LocalTripsImporter />
