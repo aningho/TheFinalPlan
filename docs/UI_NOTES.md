@@ -92,11 +92,52 @@ needs deleting.
 | Phase | Status | Commit |
 |---|---|---|
 | 0 audit + dialog fix | complete | `Design Phase 0: audit and dialog fix` |
-| 1 foundation | pending | |
+| 1 foundation | complete | `Design Phase 1: design tokens and shared UI kit` |
 | 2 shell | pending | |
 | 3 home | pending | |
 | 4 planner | pending | |
 | 5 remaining pages | pending | |
+
+## Phase 1 — foundation
+
+- `components.json` added for the App Router (`app/globals.css` is never written by the CLI).
+- Installed `motion`, `clsx`, `tailwind-merge`, `class-variance-authority`; removed
+  `framer-motion` after migrating the only import (`Hero.tsx` → `motion/react`).
+- Tokens live in `app/globals.css` (`:root`) and are mapped once in `tailwind.config.ts`.
+  The shadcn variables (`--background`, `--card`, `--primary`, `--radius`, `--destructive`, …)
+  now point at WanderWise values, so borrowed components inherit the palette. There is no
+  `.dark` block.
+- `cn()` now uses `clsx` + `tailwind-merge`, so installed components can override our classes.
+- `components/wander/` holds the shared kit: `Aurora`, `GlassCard`, `Reveal`, `Button` /
+  `ButtonLink`, `Chip`, `IconTile`, `SectionHeading`, `GradientText`, `FloatingBadge`,
+  `StatusChip`, `Skeleton`, `Eyebrow`. Everything is exported from `components/wander/index.ts`.
+- The old `.glass`, `.btn-primary`, `.chip`, … classes were re-pointed at the same tokens, so
+  untouched pages immediately pick up the new look while phases roll out.
+- `components/layout/Background.tsx` was replaced by the `Aurora` component.
+
+### Checks
+
+The temporary kit page (`/ui-test-temp`) was rendered at 1280 px and 375 px, then deleted.
+`npm run build` and `npm run lint` pass. No console errors. No horizontal overflow at 375 px.
+axe-core reported **0 violations**; its 46 "incomplete" contrast notes are unmeasurable
+translucent/backdrop-blur backgrounds, so the pairs were checked numerically instead:
+
+| Pair | Ratio |
+|---|---|
+| ink `#0F1B4C` on white | 16.39 |
+| muted `#5B6483` on white | 5.84 |
+| primary `#4F46E5` on white | 6.29 |
+| primary on lavender `#EEE9FF` | 5.31 |
+| white on primary | 6.29 |
+| emerald-700 / amber-700 / rose-700 / sky-700 on their soft tints | 5.21 / 4.84 / 5.72 / 5.57 |
+
+All clear WCAG AA (4.5:1).
+
+### Found for Phase 2
+
+At 375 px the navbar "Sign In" button is 48 px tall because the label wraps onto two lines.
+Fix it as part of the shell work, not by shrinking the text below a readable size.
+
 
 ### Note on the brief
 
