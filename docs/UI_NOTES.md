@@ -95,8 +95,42 @@ needs deleting.
 | 1 foundation | complete | `Design Phase 1: design tokens and shared UI kit` |
 | 2 shell | complete | `Design Phase 2: navbar, footer and feedback UI` |
 | 3 home | complete | `Design Phase 3: hero, ideas strip and bento grid` |
-| 4 planner | pending | |
+| 4 planner | complete | `Design Phase 4: planner controls and mode tabs` |
 | 5 remaining pages | pending | |
+
+## Phase 4 — planner
+
+All planner logic, handlers, validation and payloads are untouched. The work is in
+`components/ui/FormControls.tsx`, `components/planner/PlannerForm.tsx`,
+`components/planner/TripBasicsCard.tsx` and the page header.
+
+- Inputs are `h-11` / `rounded-xl` and share one focus treatment.
+- `ChipGroup` now renders the shared `Chip`, so selection gets the spring check animation and
+  keeps `aria-pressed` and the max-selection notice.
+- `YesNo` uses a sliding violet pill (`layoutId`) with a plain fallback under reduced motion.
+- Mode tabs use the same sliding-pill idea and keep `aria-pressed` and the existing
+  `handleTab` call.
+- `RangeControl` keeps the native range input visible and focusable. Watermelon's
+  `adaptive-slider` hides the input under a motion overlay; we only restyle the track, so
+  keyboard and screen-reader behaviour is unchanged and stored values are identical.
+
+### Bugs found and fixed while checking
+
+1. The number stepper's input collapsed to ~50 px inside the three-column card because the
+   two separate buttons plus native spinners squeezed it. Both buttons and the field are now
+   one pill and the native spinners are hidden (`.no-spinner`); typing and arrow keys still work.
+2. "From" and "To" sat side by side in a narrow card, so the "(Optional) we'll suggest!"
+   placeholder was cut off. They are stacked with a divider row carrying the swap button.
+3. At 375 px the third mode tab was clipped under the Advanced control. The tabs now wrap onto
+   their own full-width row below `sm`.
+
+### Checks
+
+Build and lint pass. axe-core: 0 violations. No horizontal scroll at 375, 768, 1280 or 1536 px.
+Interaction re-tested after the restyle: two clicks on "Increase number of people" changed the
+value 1 → 3, and selecting "Flight" set `aria-pressed="true"`, so state still flows through the
+existing store.
+
 
 ## Phase 3 — home page
 
