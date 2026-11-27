@@ -96,7 +96,52 @@ needs deleting.
 | 2 shell | complete | `Design Phase 2: navbar, footer and feedback UI` |
 | 3 home | complete | `Design Phase 3: hero, ideas strip and bento grid` |
 | 4 planner | complete | `Design Phase 4: planner controls and mode tabs` |
-| 5 remaining pages | pending | |
+| 5 remaining pages | complete | `Design Phase 5: supporting pages and loading states` |
+
+## Phase 5 — supporting pages and loading states
+
+Scope was limited to pages that already exist. No new routes or sections were added.
+
+- New shared `PageHeader` in `components/wander`: icon tile, eyebrow, `clamp()` H1, description
+  and an optional action slot, all inside one glass panel.
+- **About** now uses `PageHeader` plus `Reveal`-staggered glass cards with `IconTile`; the copy,
+  order and links are unchanged.
+- **Explore** and **Safety** headers use the shared eyebrow/title/sub-title scale.
+- **Trips**, **plan result**, **enrichment** and **discover** loading states now use the shimmer
+  `Skeleton` instead of `animate-pulse` blocks.
+- **Login / signup / password pages** needed no structural change: they already inherit the pill
+  buttons, `rounded-xl` inputs and glass card through the shared classes, verified visually.
+
+### Verified surfaces
+
+Home, Planner, About, Explore, Safety, Trips (signed out), Login, the 404 page and a real
+generated `/plan/[id]` (seeded into sessionStorage so the guest path could be inspected)
+were all rendered and checked at desktop and 375 px. The result page's day tabs, activity
+timeline, price/status chips and transport table all pick up the tokens correctly through the
+existing classes.
+
+### Final checks
+
+- `npm run build` and `npm run lint` pass.
+- axe-core: **0 violations** on the home page and the planner.
+- No horizontal scroll at 375, 768, 1280 or 1536 px.
+- No `dark:` classes exist anywhere in `app/` or `components/`.
+- Only `motion/react` is used for animation; `framer-motion` is uninstalled.
+- No banned package was added: no `next-themes`, `react-router-dom`, `@hugeicons/*`,
+  `@aliimam/*`, `matter-js`, `wavesurfer.js`, `@dnd-kit/*`, `tunnel-rat`, `recharts` or
+  `@number-flow/react`.
+- Nothing from the Watermelon registry was installed with the CLI, so no existing file was
+  overwritten and there is no unused demo component to delete.
+
+### Known limitations
+
+- The brief's Phase 3 table is cut off mid-row at the "Save & Share" card, and phases 4–5 are
+  not specified beyond the planner and the shell. The bento grid is complete for all five
+  features; later work applied the token system to the pages that exist rather than inventing
+  new screens.
+- `adapt`-style sliders and accordions from Watermelon were deliberately not adopted: the app's
+  sliders already keep native semantics, and there is no accordion slot in the existing UI.
+
 
 ## Phase 4 — planner
 

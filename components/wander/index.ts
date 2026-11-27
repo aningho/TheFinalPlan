@@ -13,6 +13,7 @@ export { FloatingBadge } from "./FloatingBadge";
 export { GlassCard } from "./GlassCard";
 export { GradientText } from "./GradientText";
 export { IconTile } from "./IconTile";
+export { PageHeader } from "./PageHeader";
 export { Reveal } from "./Reveal";
 export { SectionHeading } from "./SectionHeading";
 export { Skeleton } from "./Skeleton";

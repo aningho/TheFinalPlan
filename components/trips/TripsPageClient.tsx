@@ -283,11 +283,11 @@ export function TripsPageClient() {
       {loading ? (
         <div className="grid gap-3 md:grid-cols-2" aria-label="Loading saved trips">
           {[0, 1, 2, 3].map((item) => (
-            <div key={item} className="glass h-64 animate-pulse p-5">
-              <div className="h-3 w-24 rounded bg-accent-soft" />
-              <div className="mt-3 h-6 w-44 rounded bg-accent-soft" />
-              <div className="mt-4 h-20 rounded-xl bg-accent-soft/70" />
-              <div className="mt-4 h-8 w-32 rounded-xl bg-accent-soft/70" />
+            <div key={item} className="glass h-64 p-5">
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="mt-3 h-6 w-44" />
+              <Skeleton className="mt-4 h-20" />
+              <Skeleton className="mt-4 h-8 w-32" />
             </div>
           ))}
         </div>
