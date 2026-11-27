@@ -1,0 +1,105 @@
+# UI upgrade notes — "Soft Glass Travel"
+
+Working branch: `design-upgrade`. Scope is **UI only**: no logic, state, validation, API, AI,
+auth, storage or routing changes.
+
+## Phase 0 — audit (baseline)
+
+### Toolchain
+
+| Item | Actual | Consequence |
+|---|---|---|
+| Next.js | 16.4.4 (Turbopack build) | App Router; `proxy.ts` instead of middleware |
+| React | 19.3.1 | Server components by default |
+| Tailwind | **3.4.17** | **Not v4.** Watermelon source uses v4-only syntax (`bg-linear-to-br`, `mask-*`, `@theme`, `size-13`, `dark:` variants). Every borrowed snippet is converted by hand, and each component is built and checked as it lands. |
+| Motion | `framer-motion@14.9.0`, no `motion` package | Install `motion` and migrate the single `framer-motion` import (`components/home/Hero.tsx`), then remove `framer-motion` if nothing else uses it. |
+| Icons | `lucide-react@1.66.0` | All Watermelon `react-icons` / `@aliimam/*` icons are replaced with lucide equivalents. |
+| `cn()` | local implementation in `lib/utils.ts` | Upgraded to `clsx` + `tailwind-merge` so installed components can merge conflicting classes correctly. |
+| shadcn | not set up | Add `components.json` for App Router. Never let the CLI overwrite `app/globals.css`. |
+| Dark mode | none (light only) | No `.dark` blocks anywhere; strip `dark:` from anything borrowed. |
+
+### Measured baseline
+
+Next 16 no longer prints "First Load JS", so `scripts/measure-bundle.mjs` fetches the built page
+and sums every referenced `/_next/static` chunk (raw bytes, not gzip).
+
+| Route | Chunks | Raw JS |
+|---|---|---|
+| `/` | 11 | **971.5 kB** |
+| `/planner` | 11 | **993.9 kB** |
+
+Budget for Phase 3: keep the `/` increase **under ~60 kB raw**. The numbers above are the
+"before" values to compare against.
+
+### Routes that exist (restyle these only)
+
+`/`, `/planner`, `/discover`, `/plan/[id]`, `/trips`, `/login`, `/signup`, `/forgot-password`,
+`/reset-password`, `/explore`, `/safety`, `/about`, `/auth/callback`, plus the seven
+`/api/*` route handlers (server-only, untouched). There is **no** hotels/transport/food page —
+those are sections inside the plan result — and no separate `/results` page.
+
+### Existing shared styles (the "one source of truth" to replace)
+
+`app/globals.css` defines `.glass`, `.glass-soft`, `.glass-input`, `.btn-primary`,
+`.btn-secondary`, `.chip`, `.chip-active`, `.field-label`, `.section-title`, `.status-*`.
+Phase 1 re-points these at the new tokens so the whole site changes at once.
+
+### Bug found: importer dialog is server-rendered
+
+`components/auth/LocalTripsImporter.tsx` always renders `<Modal>`; the built homepage HTML
+contains the full "Add your local trips?" copy even for signed-out visitors with zero trips
+(verified with `fetch('/')` against `next start`). Fix in Phase 0: render the dialog markup only
+while it is open. Behaviour, state and copy stay identical.
+
+## Watermelon research
+
+Registry verified at `https://registry.watermelon.sh/r/<name>.json`; index at
+`https://raw.githubusercontent.com/WatermelonCorp/watermellon-registry/main/registry.json`
+(note the repo spelling: *watermellon*). 1077 entries.
+
+Key finding: the entries are **self-contained demo pages**, not tidy primitives. They ship a
+dark `min-h-screen` canvas, hardcoded `#070707` palettes, Tailwind v4 utilities and sometimes
+`react-icons`/`@aliimam/icons`. Installing them with the CLI would drop unusable demo files into
+`components/ui/` and pull banned or unnecessary packages (`@aliimam/icons`, `react-icons`,
+`next-themes`, `matter-js`). Per rule 6 the practical route is: read the source, keep the
+interaction idea, and rebuild it inside `components/wander/` with our tokens and lucide.
+
+Nothing was installed with the CLI, so no existing file was overwritten and no unused component
+needs deleting.
+
+### Slot decisions (one per slot)
+
+| Slot | Reviewed | Decision | Why |
+|---|---|---|---|
+| Hero eyebrow pill | `announcement-1` … `announcement-9` | **Own `Eyebrow` + pulsing dot** | 1–5 are full-width banners with `react-icons`; 6 is a cookie bar; 7–9 are stacked banners. None is a small inline pill. Keep the existing pill, restyle it. |
+| CTA buttons | `animated-button`, `animate-button`, `button-03`, `button-08` | **Own `Button`** | `button-03` (lucide) has the arrow-slides-on-hover and loading-spinner patterns we want. Rebuild those + shine sweep in `wander/Button`; 01–07 need `@aliimam/icons`. |
+| Badges / status chips | `badge-01`, `badge-04` | **Own `Chip` / `StatusChip`** | `badge-04` is a light secondary-tag row — the right look. `badge-03` imports `react-router-dom` (banned). |
+| Feature bento | `bento-3`, `bento-5`, `bento-6`, `bento-7` | **Own 12-col bento** | All four are dark, full-page demos with large inline SVG scenes. `bento-7` contributes the soft-depth/glow card treatment; layout is ours. Avoid `bento-4` (matter-js), `bento-11` (recharts), `bento-2` (number-flow). |
+| Sample plan / timeline card | `activities-card` | **Pattern only** in the hero sample card and plan day headers | Spring expand + inset-shadow icon tile is the useful idea. |
+| Sliders | `adaptive-slider`, `adaptive-slider-base` | **Own `RangeControl` styling** | Watermelon layers a motion fill over a hidden native range. Our control already uses a native range that keeps stored values identical — restyle only, no markup change to value handling. |
+| Accordions | `accordion-multiselect`, `animated-accordion`, `accordion-03…05` | **Not used** | All require `@radix-ui/react-accordion` (new dependency) and our planner/days use `<details>`/sections. No accordion slot exists in the existing UI. |
+| Avatars | `avatar-group` | **Not used** | Needs `@floating-ui/react`; the app has one avatar in the navbar. |
+| Dialogs | `alert-dialog`, `alert-dialog-01…03` | **Keep native `<dialog>`** | Existing `Modal` and `GenerationOverlay` already handle focus, Escape and scroll lock. Restyle only. Avoids the `radix-ui` dependency. |
+| Breadcrumbs | `breadcrumb-1…8` | **Not used** | The app has no breadcrumb UI. Do not add features. |
+| Auth layouts | `auth-01…06` | **Not used** | Existing auth pages already carry the glass language; restyled with tokens in Phase 5. |
+| Marquee | `marquee` | **Adapted** | Simple CSS-keyframe approach; converted from `animate-marquee` utilities to our own keyframes and reduced-motion rules. |
+| Skeleton | `skeleton` | **Adapted** | Their version is a plain pulse; we add the shimmer from our tokens. |
+| Toast | none found | **Own `Toast`-style notice** | Keep existing notice markup, restyle. |
+| Navbar / hero / footer / tabs / stepper | registry blocks reviewed | **Own components** | The registry blocks are marketing demos with different copy and structure. Our navbar keeps its links, auth wiring and active state. |
+
+## Phase log
+
+| Phase | Status | Commit |
+|---|---|---|
+| 0 audit + dialog fix | complete | `Design Phase 0: audit and dialog fix` |
+| 1 foundation | pending | |
+| 2 shell | pending | |
+| 3 home | pending | |
+| 4 planner | pending | |
+| 5 remaining pages | pending | |
+
+### Note on the brief
+
+The request text stops mid-cell at the "Save & Share" bento card. The bento grid, hero and the
+rest of Phase 3 are implemented as specified up to that point; later phases apply the same token
+system to the pages that exist rather than inventing new sections.
