@@ -216,11 +216,12 @@ commit:**
 
 | Metric | Before | After | Change |
 |---|---|---|---|
-| gzip | 291.9 kB | 325.7 kB | **+33.8 kB** |
-| raw | 971.5 kB | 1069.3 kB | +97.8 kB |
+| gzip | 291.9 kB | 326.9 kB | **+35.0 kB** |
+| raw | 971.5 kB | 1071.0 kB | +99.5 kB |
 
 Next 16 no longer prints "First Load JS", which is a gzipped figure, so the gzip row is the
-comparable number. +33.8 kB is inside the ~60 kB budget.
+comparable number. +35.0 kB is inside the ~60 kB budget. `/planner` went from 293.3 kB to
+358.8 kB gzipped, mostly the shared planner/enrichment code that the planner already loaded.
 
 
 ## Phase 1 — foundation
