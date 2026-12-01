@@ -11,14 +11,15 @@ export function UniqueTripBox({ standalone = false }: { standalone?: boolean }) 
 
   return (
     <div
+      id={standalone ? "unique-trip" : undefined}
       className={
         standalone
-          ? "glass flex h-full w-full flex-col border-primary/20 bg-accent-soft/50 p-5"
-          : "rounded-2xl border border-primary/20 bg-accent-soft/60 p-4"
+          ? "glass flex h-full w-full flex-col bg-sun/25 p-5"
+          : "rounded-2xl border-2 border-ink bg-sun/25 p-4"
       }
     >
       <div className="flex items-start gap-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-white shadow-md shadow-accent/25">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2 border-ink bg-coral text-ink">
           <Sparkles className="h-4 w-4" aria-hidden="true" />
         </span>
         <div>
@@ -51,6 +52,7 @@ export function ExtraOptionsCard() {
 
   return (
     <SectionCard
+      id="extra-options"
       icon={Settings2}
       title="Extra Options"
       subtitle="Small preferences that make a big difference."

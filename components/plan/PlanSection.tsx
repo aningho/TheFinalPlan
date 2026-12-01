@@ -24,10 +24,13 @@ export function PlanSection({
   className?: string;
 }) {
   return (
-    <section id={id} className={cn("glass scroll-mt-28 p-5 print-break", className)}>
+    <section
+      id={id}
+      className={cn("glass scroll-mt-28 p-5 motion-safe:animate-rise print-break", className)}
+    >
       <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-start gap-2.5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-ink bg-sun text-ink">
             <Icon className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
@@ -60,12 +63,12 @@ export function CostBadge({
             : "No live price was found for this item"
       }
       className={cn(
-        "inline-flex shrink-0 rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide",
+        "inline-flex shrink-0 rounded-full border-2 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide",
         effective === "found"
-          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+          ? "border-success/40 bg-success-soft text-success"
           : effective === "estimate"
-            ? "border-violet-200 bg-violet-50 text-violet-700"
-            : "border-slate-200 bg-slate-50 text-slate-500",
+            ? "border-ink/40 bg-sun text-ink"
+            : "border-ink/20 bg-paper text-muted",
       )}
     >
       {effective === "found" ? "found" : effective === "estimate" ? "estimate" : "NA"}
@@ -90,7 +93,7 @@ export function InfoList({
           <span
             className={cn(
               "mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full",
-              tone === "warning" ? "bg-accent" : "bg-accent/70",
+              tone === "warning" ? "bg-coral" : "bg-ember/70",
             )}
           />
           {item}
@@ -126,7 +129,7 @@ export function SourceList({
               href={url}
               target="_blank"
               rel="noreferrer noopener"
-              className="inline-flex items-start gap-1.5 text-[11px] leading-relaxed text-muted underline-offset-2 hover:text-accent hover:underline"
+              className="inline-flex items-start gap-1.5 text-[11px] leading-relaxed text-muted underline-offset-2 hover:text-ember hover:underline"
             >
               <ExternalLink className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
               <span>

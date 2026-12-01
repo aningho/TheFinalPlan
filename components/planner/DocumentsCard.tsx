@@ -23,6 +23,7 @@ export function DocumentsCard() {
 
   return (
     <SectionCard
+      id="documents"
       icon={IdCard}
       title="Travel Documents"
       subtitle="For visa and validity checks. Never your passport number."
@@ -62,8 +63,8 @@ export function DocumentsCard() {
 
       {expiryWarning ? <InlineWarning>{expiryWarning}</InlineWarning> : null}
 
-      <div className="flex items-start gap-2 rounded-xl bg-white/40 px-3 py-2 text-[11px] leading-relaxed text-muted ">
-        <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+      <div className="flex items-start gap-2 rounded-xl border border-ink/15 bg-paper px-3 py-2 text-[11px] leading-relaxed text-muted">
+        <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ember" aria-hidden="true" />
         We never ask for your passport number, exact date of birth, sex or marital status.
       </div>
     </SectionCard>

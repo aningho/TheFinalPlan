@@ -28,6 +28,7 @@ import { hasUserInput } from "@/lib/tripInput";
 import { cn, errorMessage, stripEmpty } from "@/lib/utils";
 import type { TripRequest } from "@/lib/schemas/tripRequest";
 import { usePlannerStore } from "@/store/planner";
+import { Button } from "@/components/wander";
 import { GenerationOverlay } from "@/components/planner/GenerationOverlay";
 import { TripBasicsCard } from "@/components/planner/TripBasicsCard";
 import { PeopleBudgetCard } from "@/components/planner/PeopleBudgetCard";
@@ -184,13 +185,53 @@ export function PlannerForm() {
         ? "Surprise Me"
         : "Generate My Travel Plan";
 
+  const sections = advanced
+    ? [
+        { id: "trip-basics", label: "Trip Basics" },
+        { id: "people-budget", label: "People & Budget" },
+        { id: "interests", label: "Interests & Preferences" },
+        { id: "health-safety", label: "Health & Safety" },
+        { id: "documents", label: "Travel Documents" },
+        { id: "extra-options", label: "Extra Options" },
+      ]
+    : [
+        { id: "trip-basics", label: "Trip Basics" },
+        { id: "people-budget", label: "People & Budget" },
+        { id: "unique-trip", label: "Your unique trip" },
+      ];
+
   return (
     <>
-      <form
-        onSubmit={handleSubmit}
-        aria-label="WanderWise planner"
-        className="glass relative p-3 sm:p-5 lg:p-6"
-      >
+      <div className="xl:grid xl:grid-cols-[180px_minmax(0,1fr)] xl:gap-5">
+        <aside className="hidden xl:block">
+          <nav
+            aria-label="Planner sections"
+            className="sticky top-24 rounded-2xl border-2 border-ink bg-card p-3 shadow-[4px_4px_0_var(--ink)]"
+          >
+            <p className="px-2 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+              On this form
+            </p>
+            <ul className="mt-2 space-y-0.5">
+              {sections.map((section) => (
+                <li key={section.id}>
+                  <a
+                    href={`#${section.id}`}
+                    className="flex min-h-[36px] items-center rounded-lg px-2 py-1.5 text-[11px] font-medium text-muted transition hover:bg-sun hover:text-ink"
+                  >
+                    {section.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+
+        <form
+          id="planner-form"
+          onSubmit={handleSubmit}
+          aria-label="WanderWise planner"
+          className="glass relative min-w-0 p-3 pb-24 sm:p-5 lg:p-6 lg:pb-6"
+        >
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {/*
             Mobile wraps the tabs onto their own line rather than scrolling them
@@ -200,7 +241,7 @@ export function PlannerForm() {
           <div
             role="group"
             aria-label="Planner mode"
-            className="order-2 flex basis-full flex-wrap gap-1.5 py-1 sm:order-1 sm:flex-1 sm:flex-nowrap"
+            className="order-2 flex basis-full flex-wrap gap-1 rounded-full border-2 border-ink bg-paper p-1 sm:order-1 sm:flex-1 sm:flex-nowrap"
           >
             {PLANNER_TABS.map((tab) => {
               const Icon = tabIcons[tab.id];
@@ -212,16 +253,14 @@ export function PlannerForm() {
                   onClick={() => handleTab(tab.id)}
                   aria-pressed={active}
                   className={cn(
-                    "relative inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2.5 text-xs font-semibold transition-colors sm:text-sm",
-                    active
-                      ? "text-primary-foreground"
-                      : "border border-border bg-white/50 text-muted hover:border-violet-200 hover:bg-white/80 hover:text-ink",
+                    "relative inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-3.5 py-2.5 text-xs font-bold transition-colors sm:text-sm",
+                    active ? "text-ink" : "text-muted hover:text-ink",
                   )}
                 >
                   {active ? (
                     <motion.span
                       layoutId="planner-tab-pill"
-                      className="absolute inset-0 rounded-full bg-gradient-to-br from-primary to-accent-strong shadow-lg shadow-primary/25"
+                      className="absolute inset-0 rounded-full border-2 border-ink bg-sun shadow-[2px_2px_0_var(--ink)]"
                       transition={
                         reduced ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 30 }
                       }
@@ -236,13 +275,16 @@ export function PlannerForm() {
           </div>
 
           <details ref={detailsRef} className="relative order-1 ml-auto shrink-0 sm:order-2">
-            <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-full border border-border bg-white/50 px-3 py-2.5 text-xs font-semibold text-ink transition hover:border-violet-200 hover:bg-white/80 [&::-webkit-details-marker]:hidden">
-              <Settings2 className="h-4 w-4 text-primary" aria-hidden="true" />
+            <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-2 rounded-full border-2 border-ink bg-card px-3 py-2.5 text-xs font-bold text-ink shadow-[2px_2px_0_var(--ink)] transition hover:bg-sun [&::-webkit-details-marker]:hidden">
+              <Settings2 className="h-4 w-4 text-ember" aria-hidden="true" />
               <span className="hidden sm:inline">{advanced ? "Advanced Mode" : "Simple Mode"}</span>
               <span className="sm:hidden">{advanced ? "Advanced" : "Simple"}</span>
               <ChevronDown className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
             </summary>
-            <div className="glass absolute right-0 z-40 mt-2 w-72 p-2 shadow-lift">
+            <div
+              data-lenis-prevent
+              className="absolute right-0 z-40 mt-2 w-72 rounded-2xl border-2 border-ink bg-card p-2 shadow-[5px_5px_0_var(--ink)]"
+            >
               <button
                 type="button"
                 onClick={() => {
@@ -250,8 +292,8 @@ export function PlannerForm() {
                   closeAdvancedMenu();
                 }}
                 className={cn(
-                  "w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-accent-soft/60",
-                  advanced && "bg-accent-soft/70",
+                  "w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-paper",
+                  advanced && "bg-sun",
                 )}
               >
                 <span className="block text-xs font-bold text-ink">Advanced</span>
@@ -266,8 +308,8 @@ export function PlannerForm() {
                   closeAdvancedMenu();
                 }}
                 className={cn(
-                  "mt-1 w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-accent-soft/60",
-                  !advanced && "bg-accent-soft/70",
+                  "mt-1 w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-paper",
+                  !advanced && "bg-sun",
                 )}
               >
                 <span className="block text-xs font-bold text-ink">Simple</span>
@@ -282,7 +324,7 @@ export function PlannerForm() {
                   setError("");
                   closeAdvancedMenu();
                 }}
-                className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-muted transition hover:bg-white/60 hover:text-ink"
+                className="mt-1 flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-muted transition hover:bg-paper hover:text-ink"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 Clear form
@@ -292,8 +334,8 @@ export function PlannerForm() {
         </div>
 
         {activeTab === "surprise" ? (
-          <div className="mt-3 rounded-2xl border border-primary/15 bg-accent-soft/40 p-3">
-            <p className="text-[11px] font-semibold text-primary">
+          <div className="mt-3 rounded-2xl border-2 border-ink bg-sky/60 p-3">
+            <p className="text-[11px] font-bold text-ink">
               Surprise Me uses only your starting point, dates or days, budget and group size.
             </p>
             <div className="mt-2 max-w-md">
@@ -314,20 +356,20 @@ export function PlannerForm() {
         ) : null}
 
         {activeTab === "discover" ? (
-          <p className="mt-3 rounded-2xl bg-white/40 px-3 py-2 text-[11px] text-muted ">
+          <p className="mt-3 rounded-2xl border-2 border-ink bg-sky/60 px-3 py-2 text-[11px] text-ink">
             We&apos;ll compare three destinations and show the reasons, costs and travel time.
             No itinerary is built until you pick one.
           </p>
         ) : null}
 
         {activeTab === "plan" && !request.to ? (
-          <p className="mt-3 rounded-2xl bg-white/40 px-3 py-2 text-[11px] text-muted ">
+          <p className="mt-3 rounded-2xl border-2 border-ink bg-sky/60 px-3 py-2 text-[11px] text-ink">
             No destination? No problem. We&apos;ll recommend three places first, then build the
             itinerary you choose.
           </p>
         ) : null}
 
-        <div className="mt-5 grid items-stretch gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="planner-grid mt-5 grid items-stretch gap-4 md:grid-cols-2 lg:grid-cols-3">
           <TripBasicsCard />
           <PeopleBudgetCard />
           {advanced ? (
@@ -347,12 +389,12 @@ export function PlannerForm() {
         {warnings.length ? (
           <div
             role="status"
-            className="mt-4 space-y-1.5 rounded-2xl border border-border bg-accent-soft p-3  "
+            className="mt-4 space-y-1.5 rounded-2xl border-2 border-warning/40 bg-warning-soft p-3 text-warning"
           >
             {warnings.map((warning) => (
               <p
                 key={warning}
-                className="flex items-start gap-2 text-[11px] leading-relaxed text-ink "
+                className="flex items-start gap-2 text-[11px] leading-relaxed"
               >
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 {warning}
@@ -371,9 +413,9 @@ export function PlannerForm() {
           </div>
         ) : null}
 
-        <div className="mt-5 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between ">
+        <div className="mt-5 flex flex-col gap-3 border-t-2 border-ink/20 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex max-w-xl items-start gap-2 text-[11px] leading-relaxed text-muted">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ember" aria-hidden="true" />
             <p>
               Your privacy is our priority. We only ask for the information we need to create
               the best travel plan for you. Nothing is sent anywhere until you press Generate.
@@ -386,20 +428,38 @@ export function PlannerForm() {
                 Add at least one detail to start — everything is optional.
               </p>
             ) : null}
-            <button
+            <Button
               type="submit"
               disabled={!inputPresent || loading}
-              className="btn-primary group w-full sm:w-auto"
+              loading={loading}
+              arrow={
+                <Sparkles
+                  className="h-4 w-4 transition-transform duration-150 group-hover:scale-110"
+                  aria-hidden="true"
+                />
+              }
+              className="w-full sm:w-auto"
             >
               {buttonLabel}
-              <Sparkles
-                className="h-4 w-4 transition-transform duration-150 group-hover:scale-110"
-                aria-hidden="true"
-              />
-            </button>
+            </Button>
           </div>
         </div>
-      </form>
+        </form>
+      </div>
+
+      {/* Mobile-only sticky action. It submits the same form and mirrors the
+          same disabled state; focusing any field slides it out of the way. */}
+      <div className="planner-sticky fixed inset-x-3 bottom-3 z-40 lg:hidden" data-lenis-prevent>
+        <button
+          type="submit"
+          form="planner-form"
+          disabled={!inputPresent || loading}
+          className="btn-primary w-full shadow-[4px_4px_0_var(--ink)]"
+        >
+          {buttonLabel}
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
 
       <GenerationOverlay open={loading} onCancel={cancelGeneration} steps={overlaySteps} />
     </>

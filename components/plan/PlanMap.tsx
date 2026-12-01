@@ -9,7 +9,7 @@ import type { TripPlan } from "@/lib/schemas/plan";
 function pinIcon(day: number | null, name: string) {
   const container = document.createElement("div");
   container.style.cssText =
-    "display:grid;place-items:center;width:28px;height:28px;border-radius:9999px;background:#6D4AFF;color:#fff;font:700 11px ui-sans-serif,system-ui;border:2px solid white;box-shadow:0 3px 10px rgba(79,70,229,.4)";
+    "display:grid;place-items:center;width:30px;height:30px;border-radius:9999px;background:#FFC43D;color:#17211F;font:700 11px ui-sans-serif,system-ui;border:2px solid #17211F;box-shadow:2px 2px 0 #17211F";
 
   const visual = document.createElement("span");
   visual.textContent = String(day ?? "•");
@@ -87,10 +87,10 @@ export default function PlanMap({ plan }: { plan: TripPlan }) {
 
     if (route.length > 1) {
       L.polyline(route, {
-        color: "#4F46E5",
-        weight: 2,
+        color: "#B83A0B",
+        weight: 3,
         dashArray: "6 8",
-        opacity: 0.75,
+        opacity: 0.8,
       }).addTo(map);
     }
 
@@ -101,7 +101,7 @@ export default function PlanMap({ plan }: { plan: TripPlan }) {
 
   if (!hasCenter) {
     return (
-      <div className="rounded-2xl border border-border bg-white/45 p-6 text-center  ">
+      <div className="rounded-2xl border-2 border-ink bg-paper p-6 text-center">
         <p className="text-sm font-semibold text-ink">Map coordinates are not available</p>
         <p className="mt-1 text-xs text-muted">
           The planner could not find reliable coordinates for this destination. Use the Google
@@ -115,9 +115,9 @@ export default function PlanMap({ plan }: { plan: TripPlan }) {
     <div className="relative">
       <div
         ref={containerRef}
-        className="h-[380px] w-full overflow-hidden rounded-2xl border border-border "
+        className="h-[380px] w-full overflow-hidden rounded-2xl border-2 border-ink"
       />
-      <span className="pointer-events-none absolute left-3 top-3 z-[500] rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-ink shadow-sm  ">
+      <span className="pointer-events-none absolute left-3 top-3 z-[500] rounded-full border-2 border-ink bg-card px-2.5 py-1 text-[10px] font-semibold text-ink">
         Approximate locations
       </span>
       <p className="sr-only">

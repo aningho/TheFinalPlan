@@ -9,7 +9,9 @@ const PlanPageClient = dynamic(
     ssr: false,
     loading: () => (
       <main className="mx-auto max-w-5xl px-4 py-16">
-        <div className="glass h-72 animate-pulse" aria-label="Loading trip plan" />
+        <div className="glass h-72 overflow-hidden p-4" aria-label="Loading trip plan">
+          <div className="shimmer h-full rounded-xl bg-accent-soft/70" />
+        </div>
       </main>
     ),
   },

@@ -8,7 +8,9 @@ const DiscoverPageClient = dynamic(
     ssr: false,
     loading: () => (
       <main className="mx-auto max-w-4xl px-4 py-16">
-        <div className="glass h-64 animate-pulse" aria-label="Loading destination suggestions" />
+        <div className="glass h-64 overflow-hidden p-4" aria-label="Loading destination suggestions">
+          <div className="shimmer h-full rounded-xl bg-accent-soft/70" />
+        </div>
       </main>
     ),
   },

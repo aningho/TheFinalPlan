@@ -50,7 +50,7 @@ export function TextInput({
   return (
     <div className={cn("min-w-0", className)}>
       <label htmlFor={inputId} className="field-label">
-        {Icon ? <Icon className="h-3.5 w-3.5 text-primary/70" aria-hidden="true" /> : null}
+        {Icon ? <Icon className="h-3.5 w-3.5 text-ember/80" aria-hidden="true" /> : null}
         {label}
       </label>
       <div className="relative">
@@ -126,7 +126,7 @@ export function TextArea({
     <div className={cn("min-w-0", grow && "flex flex-1 flex-col", className)}>
       <div className="flex items-center justify-between gap-2">
         <label htmlFor={inputId} className="field-label">
-          {Icon ? <Icon className="h-3.5 w-3.5 text-primary/70" aria-hidden="true" /> : null}
+          {Icon ? <Icon className="h-3.5 w-3.5 text-ember/80" aria-hidden="true" /> : null}
           {label}
         </label>
         {showTopCounter ? (
@@ -181,7 +181,7 @@ export function SelectInput({
   return (
     <div className={cn("min-w-0", className)}>
       <label htmlFor={inputId} className="field-label">
-        {Icon ? <Icon className="h-3.5 w-3.5 text-primary/70" aria-hidden="true" /> : null}
+        {Icon ? <Icon className="h-3.5 w-3.5 text-ember/80" aria-hidden="true" /> : null}
         {label}
       </label>
       <div className="relative">
@@ -248,13 +248,13 @@ export function NumberStepper({
         squeezed on narrow grid columns. The input stays a real number input
         (typing, arrow keys and validation all keep working).
       */}
-      <div className="flex h-11 items-center rounded-xl border border-border bg-surface/80 shadow-sm transition focus-within:border-primary/60 focus-within:ring-4 focus-within:ring-primary/15">
+      <div className="flex h-11 items-center rounded-[14px] border-2 border-ink bg-card shadow-[2px_2px_0_var(--ink)] transition focus-within:outline focus-within:outline-[3px] focus-within:outline-ember focus-within:outline-offset-2">
         <button
           type="button"
           onClick={() => update(value - 1)}
           disabled={value <= min}
           aria-label={`Decrease ${label.toLowerCase()}`}
-          className="grid h-full w-9 shrink-0 place-items-center rounded-l-xl text-ink transition hover:bg-accent-soft active:scale-95 disabled:opacity-40"
+          className="grid h-full w-9 shrink-0 place-items-center rounded-l-xl text-ink transition hover:bg-sun active:scale-95 disabled:opacity-40"
         >
           <Minus className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -273,7 +273,7 @@ export function NumberStepper({
           onClick={() => update(value + 1)}
           disabled={value >= max}
           aria-label={`Increase ${label.toLowerCase()}`}
-          className="grid h-full w-9 shrink-0 place-items-center rounded-r-xl text-ink transition hover:bg-accent-soft active:scale-95 disabled:opacity-40"
+          className="grid h-full w-9 shrink-0 place-items-center rounded-r-xl text-ink transition hover:bg-sun active:scale-95 disabled:opacity-40"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -393,7 +393,7 @@ export function RangeControl({
         <label htmlFor={id} className="field-label">
           {label}
         </label>
-        <span className="mb-1.5 rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-primary">
+        <span className="mb-1.5 rounded-full border border-ink bg-sun px-2 py-0.5 text-[10px] font-bold text-ink">
           {value}
         </span>
       </div>
@@ -416,7 +416,7 @@ export function RangeControl({
 
       <div className="mt-1 flex justify-between text-[10px] font-medium text-muted">
         {options.map((option) => (
-          <span key={option} className={cn(option === value && "font-semibold text-primary")}>
+          <span key={option} className={cn(option === value && "font-bold text-ember")}>
             {option}
           </span>
         ))}
@@ -454,7 +454,7 @@ export function YesNo({
       <div
         role="group"
         aria-labelledby={labelId}
-        className="inline-flex rounded-full border border-border bg-white/55 p-1"
+        className="inline-flex rounded-full border-2 border-ink bg-paper p-1"
       >
         {(["Yes", "No"] as const).map((option) => {
           const active = value === option;
@@ -472,7 +472,7 @@ export function YesNo({
               {active ? (
                 <motion.span
                   layoutId={`yesno-${labelId}`}
-                  className="absolute inset-0 rounded-full bg-primary shadow-sm"
+                  className="absolute inset-0 rounded-full border-2 border-ink bg-coral"
                   transition={
                     reduced ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 30 }
                   }
@@ -501,7 +501,7 @@ export function ToggleRow({
   description?: string;
 }) {
   return (
-    <label className="group flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-white/40 p-3 transition hover:border-violet-200 hover:bg-white/70">
+    <label className="group flex cursor-pointer items-start gap-3 rounded-xl border-2 border-ink/25 bg-paper/70 p-3 transition hover:border-ink hover:bg-sun/30">
       <input
         type="checkbox"
         checked={checked}
@@ -539,18 +539,33 @@ export function SectionCard({
     <section
       id={id}
       aria-labelledby={headingId}
-      className={cn("glass-soft flex min-w-0 flex-col p-4 sm:p-5", className)}
+      className={cn("boarding-card glass-soft flex min-w-0 flex-col", className)}
     >
-      <div className="flex items-start gap-3">
+      <div className="boarding-head flex items-start gap-3 p-4 pr-16">
         <IconTile icon={Icon} size="sm" />
         <div>
           <h2 id={headingId} className="text-sm font-extrabold tracking-tight text-ink sm:text-base">
             {title}
           </h2>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-muted">{subtitle}</p>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-ink/80">{subtitle}</p>
         </div>
       </div>
-      <div className="mt-4 flex flex-1 flex-col gap-3">{children}</div>
+      <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">{children}</div>
+      <div
+        aria-hidden="true"
+        className="mt-1 flex items-end justify-between gap-3 border-t-2 border-dashed border-ink/25 px-4 pb-3 pt-2"
+      >
+        <span className="text-[8px] font-bold uppercase tracking-[0.18em] text-muted">
+          WanderWise · keep this pass
+        </span>
+        <span
+          className="h-6 w-16 opacity-60"
+          style={{
+            backgroundImage:
+              "repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px)",
+          }}
+        />
+      </div>
     </section>
   );
 }

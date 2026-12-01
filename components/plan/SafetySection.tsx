@@ -68,16 +68,19 @@ export function SafetySection({ plan }: { plan: TripPlan }) {
         </div>
       </div>
 
-      <div className="mt-4 rounded-2xl border border-border bg-white/45 p-3  ">
+      <div className="mt-4 rounded-2xl border-2 border-ink bg-paper p-3">
         <h3 className="flex items-center gap-1.5 text-xs font-bold text-ink">
-          <Phone className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+          <Phone className="h-3.5 w-3.5 text-ember" aria-hidden="true" />
           Emergency numbers
         </h3>
         <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
           {safety.emergencyNumbers.map((item) => (
             <p key={`${item.label}-${item.number}`} className="flex items-center justify-between gap-2 text-[11px]">
               <span className="text-muted">{item.label}</span>
-              <a href={`tel:${item.number}`} className="font-bold text-accent underline-offset-2 hover:underline">
+              <a
+                href={`tel:${item.number}`}
+                className="rounded-full border-2 border-ink bg-sun px-2 py-0.5 font-bold text-ink underline-offset-4 hover:underline"
+              >
                 {item.number}
               </a>
             </p>

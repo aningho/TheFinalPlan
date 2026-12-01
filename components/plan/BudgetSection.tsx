@@ -15,7 +15,7 @@ import type { TripPlan } from "@/lib/schemas/plan";
 import { cn } from "@/lib/utils";
 import { CostBadge, PlanSection } from "@/components/plan/PlanSection";
 
-const COLORS = ["#4F46E5", "#6D4AFF", "#3B82F6", "#8B5CF6", "#60A5FA", "#A78BFA", "#C4B5FD"];
+const COLORS = ["#FF5A1F", "#FFC43D", "#0E5A55", "#CFE6FF", "#B83A0B", "#7A4B00", "#55605C"];
 
 type ChartItem = {
   label: string;
@@ -46,7 +46,7 @@ function DonutChart({ items, total }: { items: ChartItem[]; total: number }) {
           cy="60"
           r={radius}
           fill="none"
-          stroke="rgba(79, 70, 229, 0.12)"
+          stroke="rgba(23, 33, 31, 0.12)"
           strokeWidth="14"
         />
         {segments.map((segment) => (
@@ -122,10 +122,10 @@ export function BudgetSection({
           className={cn(
             "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide",
             budget.status === "over"
-              ? "border border-amber-300 bg-amber-50 text-amber-800"
+              ? "border-2 border-warning/40 bg-warning-soft text-warning"
               : budget.status === "within"
-                ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
-                : "bg-white/60 text-muted",
+                ? "border-2 border-success/40 bg-success-soft text-success"
+                : "border-2 border-ink/20 bg-paper text-muted",
           )}
         >
           <StatusIcon className="h-3 w-3" aria-hidden="true" />
@@ -241,7 +241,7 @@ export function BudgetSection({
       </div>
 
       {budget.status === "over" ? (
-        <div className="mt-4 rounded-2xl border border-border bg-accent-soft p-3  ">
+        <div className="mt-4 rounded-2xl border-2 border-ink bg-sun/30 p-3">
           <p className="flex items-center gap-2 text-xs font-bold text-ink ">
             <Scissors className="h-3.5 w-3.5" aria-hidden="true" />
             How to cut costs

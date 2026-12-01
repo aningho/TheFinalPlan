@@ -43,6 +43,7 @@ export function InterestsCard() {
 
   return (
     <SectionCard
+      id="interests"
       icon={Palette}
       title="Interests & Preferences"
       subtitle="The more you tell us, the more personal it gets."
@@ -59,7 +60,7 @@ export function InterestsCard() {
         <button
           type="button"
           onClick={() => setMoreOpen(true)}
-          className="chip border-dashed border-accent/40 bg-transparent text-accent hover:bg-accent-soft/60"
+          className="chip border-dashed border-ember/60 bg-transparent text-ember hover:bg-accent-soft/60"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           More interests
@@ -107,7 +108,7 @@ export function InterestsCard() {
         hint="Anything specific you'd love to do? This goes straight to the planner."
       />
 
-      <div className="flex items-center gap-2 rounded-xl bg-accent-soft/60 px-3 py-2 text-[11px] text-accent ">
+      <div className="flex items-center gap-2 rounded-xl border-2 border-ink bg-sun/60 px-3 py-2 text-[11px] font-semibold text-ink">
         <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         {interests.length} of {MAX_INTERESTS} interests selected
       </div>

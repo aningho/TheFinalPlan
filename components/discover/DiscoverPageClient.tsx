@@ -22,6 +22,8 @@ import type { Recommendation } from "@/lib/schemas/plan";
 import { errorMessage } from "@/lib/utils";
 import { DestinationCard } from "@/components/discover/DestinationCard";
 import { GenerationOverlay } from "@/components/planner/GenerationOverlay";
+import { Sticker } from "@/components/motion/Sticker";
+import { Compass as CompassIllustration } from "@/components/illustrations/Compass";
 
 const discoverySteps = [
   GENERATION_STEPS[0],
@@ -111,24 +113,25 @@ export function DiscoverPageClient() {
   if (!handoff) {
     return (
       <main className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
-        <div className="glass p-8 text-center">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-accent-soft text-accent">
+        <div className="glass relative overflow-hidden p-8 text-center sm:p-12">
+          <div className="pointer-events-none absolute -right-6 -top-8 w-32 rotate-12 opacity-30">
+            <CompassIllustration className="h-auto w-full" />
+          </div>
+          <span className="mx-auto grid h-16 w-16 place-items-center rounded-full border-2 border-ink bg-sun text-ink">
             <Compass className="h-7 w-7" aria-hidden="true" />
           </span>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink">
-            No discoveries yet
-          </h1>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
+          <h1 className="display display-h2 mt-5 text-ink">No discoveries yet</h1>
+          <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-muted">
             Use the planner on the home page and choose &ldquo;Discover Destinations&rdquo;, or
             run a trip search with no destination. We&apos;ll show three honest options here.
           </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Link href="/planner" className="btn-primary">
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               Open the planner
             </Link>
             <Link href="/explore" className="btn-secondary">
-              <Compass className="h-4 w-4 text-accent" aria-hidden="true" />
+              <Compass className="h-4 w-4 text-ember" aria-hidden="true" />
               Explore by interest
             </Link>
           </div>
@@ -163,24 +166,28 @@ export function DiscoverPageClient() {
         </button>
       </div>
 
-      <header className="glass p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+      <header className="glass relative overflow-hidden p-6 sm:p-8">
+        <div className="pointer-events-none absolute -right-4 -top-8 hidden w-32 rotate-12 opacity-25 sm:block">
+          <CompassIllustration className="h-auto w-full" />
+        </div>
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
-              Destination discovery
-            </p>
-            <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+            <p className="eyebrow">Destination discovery</p>
+            <h1 className="display display-h2 mt-3 max-w-3xl text-ink">
               Three places that fit you
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">
               {request.from ? `Starting from ${request.from}. ` : "No starting city given. "}
               We compare cost, travel time, weather, interests and season — not just popularity.
             </p>
           </div>
-          <div className="text-right text-[11px] text-muted">
+          <div className="flex flex-col items-end gap-2 text-right text-[11px] text-muted">
+            <Sticker rotate={4} tone="sun" decorative>
+              Compared, not crowded
+            </Sticker>
             <p>Generated {formatDateTime(result.generatedAt)}</p>
             {result.mock ? (
-              <span className="mt-1 inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-ink  ">
+              <span className="inline-flex rounded-full border border-ink/30 bg-card px-2 py-0.5 text-[10px] font-semibold text-ink">
                 Sample data · mock mode
               </span>
             ) : null}
@@ -188,14 +195,14 @@ export function DiscoverPageClient() {
         </div>
 
         {result.assumptions.length ? (
-          <div className="mt-4 rounded-2xl bg-white/45 p-3 ">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-muted">
+          <div className="mt-4 rounded-2xl border-2 border-ink bg-sun/20 p-3">
+            <p className="text-[10px] font-bold uppercase tracking-wide text-ink">
               What we assumed
             </p>
             <ul className="mt-1.5 space-y-1">
               {result.assumptions.map((assumption) => (
                 <li key={assumption} className="flex items-start gap-2 text-[11px] leading-relaxed text-muted">
-                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-ember" />
                   {assumption}
                 </li>
               ))}
@@ -207,7 +214,7 @@ export function DiscoverPageClient() {
       {error ? (
         <div
           role="alert"
-          className="mt-4 flex items-start gap-2 rounded-2xl border border-border bg-accent-soft p-3 text-xs leading-relaxed text-ink   "
+          className="status-danger mt-4 flex items-start gap-2 rounded-2xl p-3 text-xs leading-relaxed"
         >
           <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           {error}
@@ -216,18 +223,23 @@ export function DiscoverPageClient() {
 
       {result.recommendations.length ? (
         <div className="mt-5 grid gap-4 lg:grid-cols-3">
-          {result.recommendations.map((recommendation) => (
-            <DestinationCard
+          {result.recommendations.map((recommendation, index) => (
+            <div
               key={recommendation.name}
-              recommendation={recommendation}
-              onChoose={choose}
-              choosing={loadingKind === "plan" && choosingName === recommendation.name}
-              disabled={loading}
-            />
+              className="h-full motion-safe:animate-rise"
+              style={{ animationDelay: `${index * 90}ms` }}
+            >
+              <DestinationCard
+                recommendation={recommendation}
+                onChoose={choose}
+                choosing={loadingKind === "plan" && choosingName === recommendation.name}
+                disabled={loading}
+              />
+            </div>
           ))}
         </div>
       ) : (
-        <div className="glass mt-5 p-6 text-center">
+        <div className="glass mt-5 p-8 text-center">
           <p className="text-sm font-semibold text-ink">No destinations came back.</p>
           <p className="mt-1 text-xs text-muted">
             Try “Search again”, add a starting city, or use a more flexible budget.

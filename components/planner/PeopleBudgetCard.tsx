@@ -64,6 +64,7 @@ export function PeopleBudgetCard() {
 
   return (
     <SectionCard
+      id="people-budget"
       icon={Users}
       title="People & Budget"
       subtitle="Who is going, and what should we aim for?"
@@ -97,7 +98,7 @@ export function PeopleBudgetCard() {
         <div
           role="group"
           aria-label="Budget basis"
-          className="inline-flex w-full rounded-xl border border-border bg-white/55 p-1  "
+          className="inline-flex w-full rounded-full border-2 border-ink bg-paper p-1"
         >
           {(
             [
@@ -111,9 +112,9 @@ export function PeopleBudgetCard() {
               onClick={() => setField("budgetMode", option.value)}
               aria-pressed={budgetBasis === option.value}
               className={cn(
-                "flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition",
+                "min-h-[36px] flex-1 rounded-full px-3 py-1.5 text-xs font-bold transition",
                 budgetBasis === option.value
-                  ? "bg-accent text-white shadow-sm"
+                  ? "border-2 border-ink bg-sun text-ink shadow-[2px_2px_0_var(--ink)]"
                   : "text-muted hover:text-ink",
               )}
             >
@@ -146,8 +147,8 @@ export function PeopleBudgetCard() {
         onToggle={(value) => toggleArray("localTransport", value)}
       />
 
-      <div className="mt-auto flex items-center gap-2 rounded-xl bg-white/40 px-3 py-2 text-[11px] text-muted">
-        <Wallet className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+      <div className="mt-auto flex items-center gap-2 rounded-xl border border-ink/15 bg-paper px-3 py-2 text-[11px] text-muted">
+        <Wallet className="h-3.5 w-3.5 shrink-0 text-ember" aria-hidden="true" />
         No preference is fine. We&apos;ll use the most sensible option for the route.
       </div>
     </SectionCard>

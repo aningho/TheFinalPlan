@@ -202,8 +202,8 @@ export function PlanPageClient({ id }: { id: string }) {
       <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
         <div className="glass grid min-h-64 place-items-center p-8">
           <div className="text-center">
-            <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted" aria-hidden="true" />
-            <p className="mt-2 text-xs text-muted">Loading your trip…</p>
+            <Loader2 className="mx-auto h-7 w-7 animate-spin text-ember" aria-hidden="true" />
+            <p className="mt-3 text-xs font-semibold text-muted">Loading your trip…</p>
           </div>
         </div>
       </main>
@@ -222,7 +222,7 @@ export function PlanPageClient({ id }: { id: string }) {
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-accent-soft text-accent">
             <MapPinOff className="h-7 w-7" aria-hidden="true" />
           </span>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink">
+          <h1 className="display mt-4 text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.9] text-ink">
             Trip not found
           </h1>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
@@ -307,7 +307,7 @@ export function PlanPageClient({ id }: { id: string }) {
         <div
           role="status"
           aria-live="polite"
-          className="glass fixed bottom-5 right-5 z-[1000] max-w-sm p-3 text-xs font-semibold text-ink shadow-2xl"
+          className="fixed bottom-5 right-5 z-[1000] max-w-sm rounded-2xl border-2 border-ink bg-sun px-4 py-3 text-xs font-bold text-ink shadow-[5px_5px_0_var(--ink)]"
         >
           {toast}
         </div>

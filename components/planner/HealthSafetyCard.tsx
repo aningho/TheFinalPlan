@@ -25,6 +25,7 @@ export function HealthSafetyCard() {
 
   return (
     <SectionCard
+      id="health-safety"
       icon={HeartPulse}
       title="Health & Safety"
       subtitle="All optional. We only ask what changes the plan."

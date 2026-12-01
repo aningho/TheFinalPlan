@@ -96,12 +96,12 @@ function priceText(status: PriceStatus, amount: number | null): string {
 
 function statusChip(status: PriceStatus) {
   if (status === "found") {
-    return "border-emerald-200 bg-emerald-50 text-emerald-700";
+    return "border-success/40 bg-success-soft text-success";
   }
   if (status === "estimate") {
-    return "border-violet-200 bg-violet-50 text-violet-700";
+    return "border-ink/40 bg-sun text-ink";
   }
-  return "border-slate-200 bg-slate-50 text-slate-500";
+  return "border-ink/20 bg-paper text-muted";
 }
 
 function statusLabel(status: PriceStatus): string {
@@ -120,9 +120,9 @@ function SectionMessage({
   onRetry: () => void;
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-white/45 p-4">
+    <div className="rounded-2xl border-2 border-ink bg-paper p-4">
       <p className="flex items-center gap-2 text-xs font-bold text-ink">
-        <AlertTriangle className="h-4 w-4 text-amber-500" aria-hidden="true" />
+        <AlertTriangle className="h-4 w-4 text-warning" aria-hidden="true" />
         {title}
       </p>
       <p className="mt-1 text-[11px] leading-relaxed text-muted">{text}</p>
@@ -287,8 +287,8 @@ export function HotelsSection({
               return (
                 <article
                   key={`${option.tier}-${option.name}`}
-                  className={`flex flex-col rounded-2xl border p-3 transition ${
-                    selected ? "border-primary/40 bg-accent-soft/50" : "border-border bg-white/45"
+                  className={`flex flex-col rounded-2xl border-2 p-3 transition ${
+                    selected ? "border-ink bg-sun/40" : "border-ink/20 bg-paper"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -309,7 +309,7 @@ export function HotelsSection({
                       </span>
                     ) : null}
                     {option.guestRating !== null ? (
-                      <span className="rounded-full bg-emerald-50 px-1.5 py-0.5 font-semibold text-emerald-700">
+                      <span className="rounded-full bg-success-soft px-1.5 py-0.5 font-semibold text-success">
                         {option.guestRating.toFixed(1)}
                         {option.reviewCount !== null ? ` · ${option.reviewCount} reviews` : ""}
                       </span>
@@ -377,7 +377,7 @@ export function HotelsSection({
           </p>
         </>
       ) : (
-        <div className="rounded-2xl border border-border bg-white/45 p-4">
+        <div className="rounded-2xl border-2 border-ink bg-paper p-4">
           <p className="text-xs font-semibold text-ink">
             We couldn&apos;t find live hotel prices for this trip.
           </p>
@@ -559,7 +559,7 @@ export function TransportDetailsSection({
                             {tags.length ? (
                               <span className="mt-0.5 flex flex-wrap gap-1">
                                 {tags.map((tag) => (
-                                  <span key={tag} className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[8px] font-bold text-primary">
+                                  <span key={tag} className="rounded-full border border-ink/30 bg-sun px-1.5 py-0.5 text-[8px] font-bold text-ink">
                                     {tag}
                                   </span>
                                 ))}
@@ -615,7 +615,7 @@ export function TransportDetailsSection({
           </p>
         </>
       ) : (
-        <div className="rounded-2xl border border-border bg-white/45 p-4">
+        <div className="rounded-2xl border-2 border-ink bg-paper p-4">
           <p className="text-xs font-semibold text-ink">
             We couldn&apos;t find live transport options for this trip.
           </p>
@@ -816,7 +816,7 @@ export function FoodDetailsSection({
       }
     >
       {request.health?.allergies ? (
-        <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] leading-relaxed text-amber-900">
+        <p className="mb-3 rounded-xl border-2 border-warning/40 bg-warning-soft px-3 py-2 text-[10px] leading-relaxed text-warning">
           Allergy note: please ask the restaurant about cross-contamination. We never claim a place
           is allergy-safe.
         </p>
@@ -835,8 +835,8 @@ export function FoodDetailsSection({
       ) : data && (data.days.length || mustTry.length) ? (
         <>
           {mustTry.length ? (
-            <div className="mb-4 rounded-2xl border border-primary/20 bg-accent-soft/50 p-3">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-primary">Local must-try</p>
+            <div className="mb-4 rounded-2xl border-2 border-ink bg-sun/40 p-3">
+              <p className="text-[10px] font-bold uppercase tracking-wide text-ember">Local must-try</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {mustTry.map((dish) => (
                   <span key={dish} className="rounded-full bg-white/70 px-2 py-0.5 text-[10px] font-medium text-ink">
@@ -866,7 +866,7 @@ export function FoodDetailsSection({
           </p>
         </>
       ) : (
-        <div className="rounded-2xl border border-border bg-white/45 p-4">
+        <div className="rounded-2xl border-2 border-ink bg-paper p-4">
           <p className="text-xs font-semibold text-ink">
             We couldn&apos;t find live food places for this trip.
           </p>

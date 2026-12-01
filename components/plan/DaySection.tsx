@@ -31,27 +31,27 @@ const typeMeta: Record<
   attraction: {
     label: "Attraction",
     icon: MapPin,
-    className: "bg-accent-soft text-ink  ",
+    className: "border-2 border-ink bg-sun text-ink",
   },
   food: {
     label: "Food",
     icon: Utensils,
-    className: "bg-accent-soft text-ink  ",
+    className: "border-2 border-ink bg-[#ffd3bf] text-ink",
   },
   stay: {
     label: "Stay",
     icon: BedDouble,
-    className: "bg-accent-soft text-ink  ",
+    className: "border-2 border-ink bg-sky text-ink",
   },
   transport: {
     label: "Transport",
     icon: Bus,
-    className: "bg-accent-soft text-ink  ",
+    className: "border-2 border-ink bg-[#dcebcf] text-ink",
   },
   rest: {
     label: "Rest",
     icon: Coffee,
-    className: "bg-accent-soft text-ink  ",
+    className: "border-2 border-ink bg-paper text-ink",
   },
 };
 
@@ -100,15 +100,15 @@ function ItemRow({
     <li
       id={`item-${item.id}`}
       className={cn(
-        "relative rounded-2xl border border-border bg-white/40 p-3 transition  ",
-        changed && "border-accent/40 bg-accent-soft/40 ring-2 ring-accent/20 ",
+        "relative rounded-2xl border-2 border-ink/20 bg-paper/60 p-3 transition",
+        changed && "border-ember bg-sun/30 ring-2 ring-coral/30",
       )}
     >
       <div className="flex gap-3">
         <div className="w-[68px] shrink-0 text-right">
           <p className="text-[11px] font-bold tabular-nums text-ink">{item.startTime}</p>
           <p className="text-[10px] tabular-nums text-muted">{item.endTime}</p>
-          <span className="mt-1 inline-block rounded-full bg-white/60 px-1.5 py-0.5 text-[9px] font-semibold text-muted ">
+          <span className="mt-1 inline-block rounded-full border border-ink/20 bg-card px-1.5 py-0.5 text-[9px] font-semibold text-muted">
             Day {dayNumber}
           </span>
         </div>
@@ -166,7 +166,7 @@ function ItemRow({
           ) : null}
 
           {editing ? (
-            <div className="mt-3 rounded-xl border border-accent/20 bg-white/60 p-3  ">
+            <div className="mt-3 rounded-xl border-2 border-ink bg-card p-3">
               <div className="grid grid-cols-2 gap-2">
                 <label className="text-[10px] font-semibold text-muted">
                   Start time
@@ -338,7 +338,7 @@ export function DaySection({
           <div
             role="tablist"
             aria-label="Itinerary days"
-            className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1"
+            className="no-scrollbar sticky top-24 z-20 -mx-1 flex gap-1.5 overflow-x-auto rounded-xl border-2 border-ink/10 bg-card/95 p-1 backdrop-blur"
           >
             {plan.days.map((item) => {
               const active = day?.day === item.day;
@@ -352,14 +352,14 @@ export function DaySection({
                   aria-controls={`day-panel-${item.day}`}
                   onClick={() => setActiveDay(item.day)}
                   className={cn(
-                    "shrink-0 rounded-xl px-3 py-2 text-left text-[11px] font-semibold transition",
+                    "min-h-[44px] shrink-0 rounded-xl border-2 px-3 py-2 text-left text-[11px] font-semibold transition",
                     active
-                      ? "bg-accent text-white shadow-md shadow-accent/20"
-                      : "border border-border bg-white/45 text-muted hover:bg-white/70 hover:text-ink   ",
+                      ? "border-ink bg-sun text-ink shadow-[2px_2px_0_var(--ink)]"
+                      : "border-ink/20 bg-card text-muted hover:border-ink hover:text-ink",
                   )}
                 >
                   <span className="block">Day {item.day}</span>
-                  <span className={cn("block text-[9px] font-medium", active ? "text-white/80" : "text-muted")}>
+                  <span className={cn("block text-[9px] font-medium", active ? "text-ink/70" : "text-muted")}>
                     {item.date ? formatDate(item.date) : "Flexible date"}
                   </span>
                 </button>
@@ -379,13 +379,13 @@ export function DaySection({
                   <h3 className="text-base font-bold text-ink">{day.title}</h3>
                   <p className="mt-0.5 text-xs leading-relaxed text-muted">{day.summary}</p>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/50 px-2 py-1 text-[10px] text-muted ">
+                <span className="inline-flex items-center gap-1 rounded-full border border-ink/20 bg-card px-2 py-1 text-[10px] text-muted">
                   <Clock className="h-3 w-3" aria-hidden="true" />
                   {day.items.length} stops
                 </span>
               </div>
 
-              <ol className="relative space-y-2.5 pl-3 before:absolute before:bottom-3 before:left-0 before:top-3 before:w-px before:bg-accent/20">
+              <ol className="relative space-y-2.5 pl-3 before:absolute before:bottom-3 before:left-0 before:top-3 before:w-0.5 before:bg-ink/20">
                 {day.items.map((item) => (
                   <ItemRow
                     key={item.id}
@@ -400,7 +400,7 @@ export function DaySection({
               </ol>
 
               {!day.items.length ? (
-                <p className="mt-3 rounded-xl bg-white/45 p-3 text-xs text-muted ">
+                <p className="mt-3 rounded-xl border border-ink/20 bg-paper p-3 text-xs text-muted">
                   This day no longer has stops. Regenerate the plan or use a What-if to rebuild it.
                 </p>
               ) : null}

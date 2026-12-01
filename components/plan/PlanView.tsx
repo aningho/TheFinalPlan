@@ -241,7 +241,7 @@ export function PlanView({
       />
 
       {isGuest ? (
-        <div className="no-print glass mb-3 flex flex-wrap items-center justify-between gap-2 border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900">
+        <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-warning/40 bg-warning-soft px-4 py-3 text-xs text-warning">
           <p>You&apos;re not signed in. Sign in to save this trip.</p>
           <Link
             href={`/login?next=${encodeURIComponent(`/plan/${trip.id}`)}`}
@@ -268,7 +268,10 @@ export function PlanView({
         </div>
       </div>
 
-      <header id="summary" className="glass scroll-mt-28 p-5 sm:p-6">
+      <header
+        id="summary"
+        className="glass scroll-mt-28 p-5 motion-safe:animate-rise sm:p-6"
+      >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-accent">
@@ -285,7 +288,7 @@ export function PlanView({
                 </span>
               ) : null}
             </div>
-            <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+            <h1 className="display mt-2 break-words text-[clamp(2.2rem,5.5vw,4.5rem)] leading-[0.9] text-ink">
               {plan.destination.name}
             </h1>
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted">
@@ -310,7 +313,10 @@ export function PlanView({
                 <Share2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                 Share
               </summary>
-              <div className="absolute right-0 z-30 mt-2 w-64 rounded-2xl border border-border bg-[rgb(var(--surface))] p-2 shadow-2xl ">
+              <div
+                data-lenis-prevent
+                className="absolute right-0 z-30 mt-2 w-64 rounded-2xl border-2 border-ink bg-card p-2 shadow-[5px_5px_0_var(--ink)]"
+              >
                 <button
                   type="button"
                   onClick={copyPlan}
@@ -366,8 +372,8 @@ export function PlanView({
           </p>
         ) : null}
 
-        <div className="mt-4 rounded-2xl border border-accent/20 bg-accent-soft/50 p-3 ">
-          <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-accent">
+        <div className="mt-4 rounded-2xl border-2 border-ink bg-sun/30 p-3">
+          <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-ember">
             <Sparkles className="h-3 w-3" aria-hidden="true" />
             Why this trip
           </p>
@@ -381,7 +387,7 @@ export function PlanView({
             { icon: Users, label: "Travellers", value: String(plan.facts.travellers) },
             { icon: MapPin, label: "Trip type", value: plan.facts.tripType },
           ].map(({ icon: Icon, label, value }) => (
-            <div key={label} className="rounded-xl bg-white/45 p-2.5 ">
+            <div key={label} className="rounded-xl border border-ink/15 bg-paper p-2.5">
               <p className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wide text-muted">
                 <Icon className="h-3 w-3" aria-hidden="true" />
                 {label}
@@ -403,7 +409,7 @@ export function PlanView({
       ) : null}
 
       {whatIfNotes ? (
-        <div className="mt-3 flex items-start justify-between gap-3 rounded-2xl border border-accent/20 bg-accent-soft/50 p-3 ">
+        <div className="mt-3 flex items-start justify-between gap-3 rounded-2xl border-2 border-ink bg-sun/30 p-3">
           <div className="flex items-start gap-2">
             <Wand2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
             <div>
@@ -431,12 +437,15 @@ export function PlanView({
         </div>
       ) : null}
 
-      <div className="no-print mt-4 flex gap-1.5 overflow-x-auto pb-1 lg:hidden">
+      <div
+        data-lenis-prevent
+        className="no-print mt-4 flex gap-1.5 overflow-x-auto pb-1 lg:hidden"
+      >
         {NAV_ITEMS.map((item) => (
           <a
             key={item.id}
             href={`#${item.id}`}
-            className="shrink-0 rounded-full border border-border bg-white/45 px-2.5 py-1 text-[10px] font-semibold text-muted hover:text-accent  "
+            className="inline-flex min-h-[44px] shrink-0 items-center rounded-full border-2 border-ink/20 bg-card px-3 py-1 text-[10px] font-semibold text-muted hover:border-ink hover:text-ember"
           >
             {item.label}
           </a>
@@ -455,7 +464,7 @@ export function PlanView({
                   <li key={item.id}>
                     <a
                       href={`#${item.id}`}
-                      className="block rounded-lg px-2 py-1.5 text-[11px] font-medium text-muted transition hover:bg-white/55 hover:text-accent "
+                      className="block rounded-lg px-2 py-1.5 text-[11px] font-medium text-muted transition hover:bg-sun hover:text-ink"
                     >
                       {item.label}
                     </a>
@@ -585,7 +594,7 @@ export function PlanView({
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="font-semibold text-accent hover:underline"
+              className="font-semibold text-ember hover:underline"
             >
               Back to top
             </button>

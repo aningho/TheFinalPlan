@@ -31,15 +31,15 @@ export function Checklist({
       subtitle={`Tick these off as you pack. Progress is saved to ${savedLabel}.`}
       icon={Briefcase}
       action={
-        <span className="inline-flex items-center gap-1 rounded-full bg-white/60 px-2.5 py-1 text-[10px] font-semibold text-muted">
+        <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-sun px-2.5 py-1 text-[10px] font-bold text-ink">
           <Check className="h-3 w-3 text-ink" aria-hidden="true" />
           {done}/{items.length}
         </span>
       }
     >
-      <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-white/60">
+      <div className="mb-3 h-2.5 overflow-hidden rounded-full border-2 border-ink bg-paper">
         <div
-          className="h-full rounded-full bg-accent transition-all"
+          className="h-full rounded-full bg-coral transition-all"
           style={{ width: `${items.length ? (done / items.length) * 100 : 0}%` }}
         />
       </div>
@@ -56,7 +56,7 @@ export function Checklist({
             <label
               key={key}
               htmlFor={inputId}
-              className="flex cursor-pointer items-start gap-2 rounded-xl border border-border p-2.5 transition hover:bg-white/50"
+              className="flex cursor-pointer items-start gap-2 rounded-xl border-2 border-ink/20 bg-card p-2.5 transition hover:border-ink hover:bg-sun/20"
             >
               <input
                 id={inputId}
@@ -69,7 +69,7 @@ export function Checklist({
                 <span className={`block text-xs font-semibold ${isChecked ? "text-muted line-through" : "text-ink"}`}>
                   {item.item}
                   {item.required ? (
-                    <span className="ml-1.5 rounded-full bg-accent-soft px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-accent">
+                    <span className="ml-1.5 rounded-full border border-ink/30 bg-sun px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-ink">
                       required
                     </span>
                   ) : null}
@@ -81,7 +81,7 @@ export function Checklist({
         })}
       </div>
 
-      <p className="mt-3 rounded-xl bg-white/45 p-2.5 text-[10px] leading-relaxed text-muted">
+      <p className="mt-3 rounded-xl border border-ink/15 bg-paper p-2.5 text-[10px] leading-relaxed text-muted">
         <span className="font-semibold text-ink">Visa note:</span> {plan.documents.visaNotes}
       </p>
     </PlanSection>
