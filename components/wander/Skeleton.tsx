@@ -1,10 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/**
- * Shimmer placeholder for loading states.
- * The shimmer is decorative, so it is hidden from assistive tech; callers pass
- * a real `aria-label` or visible "Loading" text alongside it.
- */
+/** Shimmer placeholder. Decorative, callers supply the accessible label. */
 export function Skeleton({
   className,
   rounded = "xl",
@@ -24,7 +20,7 @@ export function Skeleton({
     <div
       aria-hidden="true"
       className={cn(
-        "relative overflow-hidden bg-accent-soft/70",
+        "relative overflow-hidden border-2 border-ink/10 bg-accent-soft/70",
         radius[rounded],
         className,
       )}

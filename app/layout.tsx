@@ -1,22 +1,35 @@
 import type { Metadata, Viewport } from "next";
-import { Caveat, Plus_Jakarta_Sans } from "next/font/google";
+import { Anton, Caveat, DM_Sans } from "next/font/google";
 
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { LocalTripsImporter } from "@/components/auth/LocalTripsImporter";
-import { Aurora } from "@/components/wander";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
+import { CursorLabel } from "@/components/motion/CursorLabel";
+import { IntroLoader } from "@/components/motion/IntroLoader";
+import { PageTransition } from "@/components/motion/PageTransition";
+import { ScrollProgress } from "@/components/motion/ScrollProgress";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { APP_NAME } from "@/lib/appName";
 
-const jakarta = Plus_Jakarta_Sans({
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-jakarta",
+  weight: ["400", "500", "700"],
+  variable: "--font-dm-sans",
+  display: "swap",
+});
+
+const anton = Anton({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-anton",
   display: "swap",
 });
 
 const caveat = Caveat({
   subsets: ["latin"],
+  weight: ["500", "700"],
   variable: "--font-caveat",
   display: "swap",
 });
@@ -28,7 +41,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#DCEBFF",
+  themeColor: "#FBF3E7",
 };
 
 export default function RootLayout({
@@ -37,22 +50,29 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
-      <body className={`${jakarta.variable} ${caveat.variable} font-sans antialiased`}>
+    <html lang="en" className="bg-paper">
+      <body
+        className={`${dmSans.variable} ${anton.variable} ${caveat.variable} bg-paper font-sans text-ink antialiased`}
+      >
         <AuthProvider>
           {/*
-            Scroll-reveal sections start transparent for the fade-in. If
-            JavaScript never runs, force them visible so the page is still
-            readable instead of showing blank sections.
+            Reveal wrappers start transparent for their entrance. If JavaScript
+            never runs, force them visible so no section is ever blank.
           */}
           <noscript>
             <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
           </noscript>
-          <Aurora />
-          <Navbar />
-          <LocalTripsImporter />
-          <div className="relative">{children}</div>
-          <Footer />
+
+          <SmoothScroll>
+            <IntroLoader />
+            <PageTransition />
+            <ScrollProgress />
+            <CursorLabel />
+            <Navbar />
+            <LocalTripsImporter />
+            <div className="relative z-[2]">{children}</div>
+            <Footer />
+          </SmoothScroll>
         </AuthProvider>
       </body>
     </html>

@@ -4,12 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Bookmark, LogOut, Menu, Search, Send, UserRound, X } from "lucide-react";
+import { Bookmark, LogOut, Menu, Phone, Plane, Search, Send, UserRound, X } from "lucide-react";
 
 import { APP_NAME } from "@/lib/appName";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { ButtonLink } from "@/components/wander";
 
 const links = [
   { href: "/", label: "Home" },
@@ -20,24 +19,24 @@ const links = [
   { href: "/about", label: "About" },
 ];
 
-/**
- * Floating glass navbar.
- *
- * - Sits at top-4 as a pill with a 1152px max width.
- * - Once the page scrolls it gains a stronger shadow and shrinks its padding
- *   only (no height jump, so the layout below does not shift).
- * - The active link is a violet pill animated between links with a shared
- *   `layoutId`, so it slides rather than blinking.
- * - Mobile menu is a glass sheet under the navbar: focus is trapped, Escape
- *   closes it, and it closes on route change.
- */
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading, signOut } = useAuth();
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [origin, setOrigin] = useState({ x: 0, y: 0 });
+
+  // Close the menu during render when the route changes. This avoids an extra
+  // paint with the old panel still open.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setMobileOpen(false);
+    setAccountOpen(false);
+  }
   const panelRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -46,29 +45,26 @@ export function Navbar() {
   const next = encodeURIComponent(pathname || "/");
   const initial = user?.email?.trim().charAt(0).toUpperCase() || "?";
 
-  // Shrink on scroll. Passive listener + a single boolean keeps this cheap.
   useEffect(() => {
+    let lastY = window.scrollY;
     function onScroll() {
-      setScrolled(window.scrollY > 8);
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      if (mobileOpen) setHidden(false);
+      else if (y > 140 && y > lastY + 4) setHidden(true);
+      else if (y < lastY - 4) setHidden(false);
+      lastY = y;
     }
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [mobileOpen]);
 
-  // Close the mobile sheet and account menu whenever the route changes.
-  // Doing this during render (rather than in an effect) avoids an extra
-  // paint where the old pathname still shows the panel open.
-  const [lastPath, setLastPath] = useState(pathname);
-  if (lastPath !== pathname) {
-    setLastPath(pathname);
-    setMobileOpen(false);
-    setAccountOpen(false);
-  }
-
-  // Escape closes, and focus stays inside the open mobile sheet.
+  // Full-screen menu: lock the page, move focus inside, trap Tab, close on Esc.
   useEffect(() => {
     if (!mobileOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     panelRef.current?.focus();
 
     function onKeyDown(event: KeyboardEvent) {
@@ -77,7 +73,6 @@ export function Navbar() {
         menuButtonRef.current?.focus();
         return;
       }
-
       if (event.key !== "Tab" || !panelRef.current) return;
       const focusable = panelRef.current.querySelectorAll<HTMLElement>(
         'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
@@ -85,7 +80,6 @@ export function Navbar() {
       if (!focusable.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
@@ -96,20 +90,20 @@ export function Navbar() {
     }
 
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [mobileOpen]);
 
-  // Clicking outside the account dropdown closes it.
   useEffect(() => {
     if (!accountOpen) return;
-
     function onPointerDown(event: MouseEvent) {
       if (!accountRef.current?.contains(event.target as Node)) setAccountOpen(false);
     }
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") setAccountOpen(false);
     }
-
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
     return () => {
@@ -117,6 +111,16 @@ export function Navbar() {
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [accountOpen]);
+
+  function openMenu() {
+    const rect = menuButtonRef.current?.getBoundingClientRect();
+    setOrigin({
+      x: rect ? rect.left + rect.width / 2 : window.innerWidth - 40,
+      y: rect ? rect.top + rect.height / 2 : 40,
+    });
+    setHidden(false);
+    setMobileOpen((open) => !open);
+  }
 
   async function handleSignOut() {
     setAccountOpen(false);
@@ -126,58 +130,58 @@ export function Navbar() {
     router.refresh();
   }
 
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
   return (
-    <header className="no-print sticky top-4 z-50 px-3 sm:px-5">
+    <header
+      className={cn(
+        "no-print sticky top-3 z-50 px-3 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-5",
+        hidden && "-translate-y-[140%]",
+      )}
+    >
       <nav
+        aria-label="Primary"
         className={cn(
-          "glass mx-auto flex max-w-[1152px] items-center justify-between rounded-full transition-all duration-300 ease-soft",
+          "mx-auto flex max-w-[1240px] items-center justify-between gap-2 rounded-full border-2 border-ink bg-card transition-all duration-300",
           scrolled
-            ? "border-white/90 px-3 py-1.5 shadow-lift backdrop-blur-2xl sm:px-4"
-            : "px-3 py-2 sm:px-4",
+            ? "px-2.5 py-1.5 shadow-[6px_6px_0_var(--ink)] sm:px-3"
+            : "px-2.5 py-2 shadow-[4px_4px_0_var(--ink)] sm:px-4",
         )}
       >
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2 rounded-full px-1.5 py-1.5"
+          className="flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-2"
           aria-label={`${APP_NAME} home`}
         >
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent-strong text-primary-foreground shadow-lg shadow-primary/25">
-            <Send className="h-4 w-4 -rotate-12" aria-hidden="true" />
+          <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-ink bg-sun text-ink">
+            <Send className="h-4 w-4 -rotate-12" strokeWidth={2.2} aria-hidden="true" />
           </span>
-          <span className="whitespace-nowrap text-lg font-extrabold tracking-tight text-ink">
+          <span className="display whitespace-nowrap text-[19px] leading-none tracking-tight text-ink">
             {APP_NAME}
           </span>
         </Link>
 
-        <div className="hidden items-center gap-1 lg:flex">
+        <div className="hidden items-center gap-0.5 min-[900px]:flex">
           {links.map((link) => {
-            const active =
-              link.href === "/"
-                ? pathname === "/"
-                : pathname === link.href || pathname.startsWith(`${link.href}/`);
+            const active = isActive(link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative rounded-full px-3 py-2 text-sm font-semibold transition-colors",
-                  active ? "text-primary" : "text-muted hover:text-ink",
+                  "relative rounded-full px-3 py-2 text-xs font-bold uppercase tracking-[0.06em] transition-colors",
+                  active ? "text-ink" : "text-muted hover:text-ink",
                 )}
               >
                 {active ? (
-                  <motion.span
-                    layoutId="nav-active-pill"
-                    className="absolute inset-0 rounded-full bg-accent-soft shadow-sm"
-                    transition={
-                      reduced
-                        ? { duration: 0 }
-                        : { type: "spring", stiffness: 500, damping: 30 }
-                    }
+                  <span
                     aria-hidden="true"
+                    className="absolute inset-x-0.5 inset-y-0 rounded-full border-2 border-ink bg-sun"
                   />
                 ) : null}
-                <span className="relative z-10">{link.label}</span>
+                <span className="relative z-10 whitespace-nowrap">{link.label}</span>
               </Link>
             );
           })}
@@ -187,14 +191,22 @@ export function Navbar() {
           <Link
             href="/explore"
             aria-label="Search travel ideas"
-            className="hidden h-9 w-9 place-items-center rounded-full text-muted transition hover:bg-white/70 hover:text-ink sm:grid"
+            className="hidden h-9 w-9 place-items-center rounded-full border-2 border-transparent text-muted transition hover:border-ink hover:bg-paper hover:text-ink min-[900px]:grid"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
           </Link>
 
+          <Link
+            href="/planner"
+            className="group hidden min-h-[44px] items-center gap-2 rounded-full border-2 border-ink bg-coral px-4 py-2 text-xs font-bold text-ink shadow-[3px_3px_0_var(--ink)] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_var(--ink)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none sm:inline-flex"
+          >
+            <Plane className="h-3.5 w-3.5 -rotate-12" strokeWidth={2.2} aria-hidden="true" />
+            Start planning
+          </Link>
+
           {loading ? (
             <span
-              className="h-9 w-9 animate-pulse rounded-full bg-accent-soft"
+              className="h-9 w-9 animate-pulse rounded-full border-2 border-ink/20 bg-accent-soft"
               aria-hidden="true"
             />
           ) : user ? (
@@ -205,7 +217,7 @@ export function Navbar() {
                 aria-expanded={accountOpen}
                 aria-controls="account-menu"
                 aria-label="Open account menu"
-                className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-primary to-accent-strong text-sm font-bold uppercase text-primary-foreground shadow-md shadow-primary/25 transition hover:brightness-110"
+                className="grid h-9 w-9 place-items-center rounded-full border-2 border-ink bg-lagoon text-xs font-bold uppercase text-paper"
               >
                 {initial}
               </button>
@@ -213,17 +225,18 @@ export function Navbar() {
                 {accountOpen ? (
                   <motion.div
                     id="account-menu"
+                    data-lenis-prevent
                     initial={{ opacity: 0, y: -6, scale: 0.97 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -6, scale: 0.97 }}
                     transition={{ duration: reduced ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    className="glass absolute right-0 top-12 w-64 origin-top-right p-2 shadow-lift"
+                    className="absolute right-0 top-12 w-64 origin-top-right rounded-2xl border-2 border-ink bg-card p-2 shadow-[5px_5px_0_var(--ink)]"
                   >
                     <p className="truncate px-2.5 py-2 text-[11px] text-muted">{user.email}</p>
                     <Link
                       href="/trips"
                       onClick={() => setAccountOpen(false)}
-                      className="flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-ink transition hover:bg-accent-soft"
+                      className="flex min-h-[44px] items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-bold text-ink transition hover:bg-sun"
                     >
                       <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
                       My Trips
@@ -231,7 +244,7 @@ export function Navbar() {
                     <button
                       type="button"
                       onClick={() => void handleSignOut()}
-                      className="mt-0.5 flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-muted transition hover:bg-accent-soft hover:text-ink"
+                      className="mt-0.5 flex min-h-[44px] w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-bold text-muted transition hover:bg-paper hover:text-ink"
                     >
                       <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                       Sign out
@@ -241,24 +254,23 @@ export function Navbar() {
               </AnimatePresence>
             </div>
           ) : (
-            <ButtonLink
+            <Link
               href={`/login?next=${next}`}
-              size="sm"
-              className="whitespace-nowrap px-3.5"
+              className="hidden min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-ink bg-card px-3.5 py-2 text-xs font-bold text-ink transition hover:bg-sun min-[900px]:inline-flex"
             >
-              <UserRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
               Sign In
-            </ButtonLink>
+            </Link>
           )}
 
           <button
             ref={menuButtonRef}
             type="button"
-            onClick={() => setMobileOpen((open) => !open)}
+            onClick={openMenu}
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            className="grid h-9 w-9 place-items-center rounded-full text-muted transition hover:bg-white/70 hover:text-ink lg:hidden"
+            className="relative z-[110] grid h-11 w-11 place-items-center rounded-full border-2 border-ink bg-card text-ink transition hover:bg-sun min-[900px]:hidden"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -274,59 +286,107 @@ export function Navbar() {
           <motion.div
             id="mobile-nav"
             ref={panelRef}
+            data-lenis-prevent
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: reduced ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="glass mx-auto mt-2 max-w-[1152px] p-3 shadow-lift focus:outline-none lg:hidden"
+            initial={{ clipPath: `circle(0px at ${origin.x}px ${origin.y}px)` }}
+            animate={{ clipPath: `circle(150vmax at ${origin.x}px ${origin.y}px)` }}
+            exit={{ clipPath: `circle(0px at ${origin.x}px ${origin.y}px)` }}
+            transition={{ duration: reduced ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-[100] overflow-y-auto bg-coral px-5 pb-8 pt-24 text-ink focus:outline-none min-[900px]:hidden"
           >
-            <div className="grid gap-1">
-              {links.map((link) => {
-                const active =
-                  link.href === "/"
-                    ? pathname === "/"
-                    : pathname === link.href || pathname.startsWith(`${link.href}/`);
-                return (
+            <div className="mx-auto flex min-h-[calc(100svh-8rem)] w-full max-w-md flex-col">
+              <nav aria-label="Mobile">
+                <ul className="flex flex-col">
+                  {links.map((link, index) => {
+                    const active = isActive(link.href);
+                    return (
+                      <motion.li
+                        key={link.href}
+                        initial={{ opacity: 0, y: 24 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          delay: reduced ? 0 : 0.16 + index * 0.055,
+                          duration: reduced ? 0 : 0.4,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className="border-b-2 border-ink/20"
+                      >
+                        <Link
+                          href={link.href}
+                          onClick={() => setMobileOpen(false)}
+                          aria-current={active ? "page" : undefined}
+                          className="flex min-h-[56px] items-center justify-between gap-3 py-2 text-ink"
+                        >
+                          <span className="display text-[clamp(2.2rem,10vw,3.4rem)] leading-none">
+                            {link.label}
+                          </span>
+                          {active ? (
+                            <span className="rounded-full border-2 border-ink bg-sun px-2 py-0.5 text-[9px] font-bold uppercase">
+                              Here
+                            </span>
+                          ) : null}
+                        </Link>
+                      </motion.li>
+                    );
+                  })}
+                </ul>
+              </nav>
+
+              <div className="mt-6 flex flex-col gap-2">
+                <Link
+                  href="/planner"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border-2 border-ink bg-sun px-5 py-3 font-bold text-ink shadow-[4px_4px_0_var(--ink)]"
+                >
+                  <Plane className="h-4 w-4 -rotate-12" aria-hidden="true" />
+                  Start planning
+                </Link>
+
+                {user ? (
+                  <>
+                    <p className="truncate text-center text-xs text-ink/75">{user.email}</p>
+                    <button
+                      type="button"
+                      onClick={() => void handleSignOut()}
+                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border-2 border-ink bg-card px-5 py-2 text-sm font-bold text-ink"
+                    >
+                      <LogOut className="h-4 w-4" aria-hidden="true" />
+                      Sign out
+                    </button>
+                  </>
+                ) : (
                   <Link
-                    key={link.href}
-                    href={link.href}
+                    href={`/login?next=${next}`}
                     onClick={() => setMobileOpen(false)}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-[44px] items-center rounded-xl px-3 text-sm font-semibold transition",
-                      active
-                        ? "bg-accent-soft text-primary"
-                        : "text-ink hover:bg-white/70",
-                    )}
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border-2 border-ink bg-card px-5 py-2 text-sm font-bold text-ink"
                   >
-                    {link.label}
+                    <UserRound className="h-4 w-4" aria-hidden="true" />
+                    Sign In
                   </Link>
-                );
-              })}
+                )}
+              </div>
+
+              <div className="mt-auto pt-8">
+                <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-ink/70">
+                  <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                  Emergency in India
+                </p>
+                <p className="mt-1.5 text-sm font-bold">
+                  <a href="tel:112" className="underline decoration-2 underline-offset-4">
+                    112
+                  </a>
+                  <span className="mx-2 opacity-50">·</span>
+                  Ambulance{" "}
+                  <a href="tel:108" className="underline decoration-2 underline-offset-4">
+                    108
+                  </a>
+                </p>
+                <p className="mt-3 font-script text-xl text-ink/80">Pack light. Go far.</p>
+              </div>
             </div>
-            {user ? (
-              <button
-                type="button"
-                onClick={() => void handleSignOut()}
-                className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-border px-3 text-sm font-semibold text-muted transition hover:bg-accent-soft hover:text-ink"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                Sign out
-              </button>
-            ) : (
-              <ButtonLink
-                href={`/login?next=${next}`}
-                onClick={() => setMobileOpen(false)}
-                className="mt-2 w-full"
-              >
-                <UserRound className="h-4 w-4" aria-hidden="true" />
-                Sign In
-              </ButtonLink>
-            )}
           </motion.div>
         ) : null}
       </AnimatePresence>

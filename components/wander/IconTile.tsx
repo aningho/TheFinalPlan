@@ -2,11 +2,7 @@ import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-/**
- * 40px rounded tile with a soft violet-to-sky gradient and a violet lucide
- * icon. Purely presentational; the icon is hidden from screen readers because
- * the adjacent text always carries the meaning.
- */
+/** Flat sun tile with an ink outline. The icon is decorative. */
 export function IconTile({
   icon: Icon,
   size = "md",
@@ -31,12 +27,12 @@ export function IconTile({
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center bg-gradient-to-br from-accent-soft via-white to-sky-100 text-primary ring-1 ring-inset ring-white/70",
+        "grid shrink-0 place-items-center border-2 border-ink bg-sun text-ink",
         sizes[size],
         className,
       )}
     >
-      <Icon className={icons[size]} strokeWidth={1.75} aria-hidden="true" />
+      <Icon className={icons[size]} strokeWidth={2} aria-hidden="true" />
     </span>
   );
 }

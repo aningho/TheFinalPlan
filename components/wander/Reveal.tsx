@@ -7,28 +7,17 @@ import { cn } from "@/lib/utils";
 
 type RevealProps = {
   children: ReactNode;
-  /** Seconds to wait before this item starts. Use with `stagger`. */
   delay?: number;
-  /** Adds an index-based delay: `index * stagger` seconds. */
   index?: number;
   stagger?: number;
-  /** Rise distance in pixels. Set 0 for a pure fade. */
   y?: number;
   className?: string;
-  /** Render as a different element (motion.div by default). */
   as?: "div" | "li" | "section" | "span";
 };
 
 /**
- * Fade-and-rise on scroll, once.
- *
- * `whileInView` with `once: true` runs a single time, then stops observing, so
- * there is no ongoing cost. With reduced motion it renders as plain content
- * with no transform, only a short fade.
- *
- * Every instance carries `data-reveal`. app/layout.tsx includes a <noscript>
- * rule that forces those elements visible, so readers without JavaScript see
- * the full page instead of empty space.
+ * Fade-and-rise on scroll, once. The <noscript> rule in app/layout.tsx makes
+ * every [data-reveal] visible if JavaScript never runs.
  */
 export function Reveal({
   children,

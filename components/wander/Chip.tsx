@@ -14,15 +14,12 @@ type ChipProps = {
   count?: number;
   onClick?: () => void;
   className?: string;
-  /** Render as a non-interactive tag instead of a button. */
   asTag?: boolean;
 };
 
 /**
- * A pill you can select. When selected, the icon cross-fades to a check with a
- * small spring, matching the chip/toggle motion in the design tokens.
- *
- * The button keeps `aria-pressed`, so screen readers announce the state.
+ * Selection pill. `aria-pressed` carries the state, the sun fill and check
+ * carry it visually, and the stamp animation only plays on selection.
  */
 export function Chip({
   label,
@@ -68,7 +65,7 @@ export function Chip({
         <span
           className={cn(
             "ml-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
-            selected ? "bg-white/25 text-primary-foreground" : "bg-accent-soft text-primary",
+            selected ? "bg-ink/10 text-ink" : "bg-accent-soft text-ember",
           )}
         >
           {count}
