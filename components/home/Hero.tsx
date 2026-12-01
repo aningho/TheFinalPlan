@@ -1,199 +1,250 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import Image from "next/image";
 import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from "motion/react";
-import { Compass, HeartHandshake, Send, ShieldCheck, Sparkles, Wallet } from "lucide-react";
+  ArrowRight,
+  Compass,
+  HeartHandshake,
+  ShieldCheck,
+  Sparkles,
+  Wallet,
+} from "lucide-react";
 
-import {
-  ButtonLink,
-  Eyebrow,
-  FloatingBadge,
-  GradientText,
-  IconTile,
-  Reveal,
-} from "@/components/wander";
+import { ButtonLink, Eyebrow } from "@/components/wander";
+import { Parallax } from "@/components/motion/Parallax";
+import { Sticker } from "@/components/motion/Sticker";
+import { Stamp } from "@/components/illustrations/Stamp";
+import { Sun } from "@/components/illustrations/Sun";
+import { Mountains } from "@/components/illustrations/Mountains";
+import { Sea } from "@/components/illustrations/Sea";
+import { Backpacker } from "@/components/illustrations/Backpacker";
+import { Signpost } from "@/components/illustrations/Signpost";
+import { Plane } from "@/components/illustrations/Plane";
+import { SamplePlanCard } from "./SamplePlanCard";
 
-const SamplePlanCard = dynamic(() => import("./SamplePlanCard").then((mod) => mod.SamplePlanCard), {
-  ssr: false,
-});
-
-const trustBadges = [
-  { label: "Smart Planning", icon: Sparkles },
-  { label: "Budget Friendly", icon: Wallet },
-  { label: "Safety First", icon: ShieldCheck },
-  { label: "100% Personalized", icon: HeartHandshake },
+const highlights = [
+  { label: "Smart Planning", icon: Sparkles, rotate: -5, position: "lg:right-0 lg:top-2" },
+  { label: "Budget Friendly", icon: Wallet, rotate: 4, position: "lg:left-[52%] lg:top-[38%]" },
+  { label: "Safety First", icon: ShieldCheck, rotate: -3, position: "lg:right-0 lg:bottom-[28%]" },
+  {
+    label: "100% Personalized",
+    icon: HeartHandshake,
+    rotate: 5,
+    position: "lg:bottom-0 lg:left-[55%]",
+  },
 ];
 
 export function Hero() {
-  const reduced = useReducedMotion();
-  const frameRef = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLElement>(null);
 
-  // Subtle pointer parallax, max 8px. Values are normalised -0.5..0.5.
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const springX = useSpring(pointerX, { stiffness: 120, damping: 20, mass: 0.4 });
-  const springY = useSpring(pointerY, { stiffness: 120, damping: 20, mass: 0.4 });
-  const parallaxX = useTransform(springX, [-0.5, 0.5], [-8, 8]);
-  const parallaxY = useTransform(springY, [-0.5, 0.5], [-8, 8]);
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+      media.add("(prefers-reduced-motion: no-preference)", () => {
+        const timeline = gsap.timeline({ defaults: { ease: "expo.out" } });
+        timeline
+          .from("[data-hero-line]", {
+            yPercent: 115,
+            duration: 0.9,
+            stagger: 0.09,
+          })
+          .from(
+            "[data-hero-fade]",
+            { y: 16, opacity: 0, duration: 0.6, stagger: 0.08 },
+            "-=0.55",
+          )
+          .from(
+            "[data-hero-sticker-inner]",
+            { scale: 0, opacity: 0, duration: 0.45, stagger: 0.07, ease: "back.out(1.8)" },
+            "-=0.35",
+          )
+          .from(
+            "[data-hero-art]",
+            { opacity: 0, y: 26, rotate: 3, duration: 0.75 },
+            "-=0.75",
+          )
+          .from(
+            "[data-art-layer]",
+            { opacity: 0, y: 16, duration: 0.55, stagger: 0.06 },
+            "-=0.55",
+          );
 
-  function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
-    if (reduced || event.pointerType !== "mouse") return;
-    const rect = frameRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    pointerX.set((event.clientX - rect.left) / rect.width - 0.5);
-    pointerY.set((event.clientY - rect.top) / rect.height - 0.5);
-  }
-
-  function handlePointerLeave() {
-    pointerX.set(0);
-    pointerY.set(0);
-  }
+        return () => timeline.kill();
+      });
+      return () => media.revert();
+    },
+    { scope: root },
+  );
 
   return (
-    <section className="relative mx-auto max-w-[1200px] overflow-x-clip px-4 pb-24 pt-12 sm:px-6 sm:pb-28 lg:pt-16">
-      <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
-        {/* ----- Text column ----- */}
+    <section
+      ref={root}
+      aria-labelledby="hero-heading"
+      className="hero-section section-shell relative overflow-x-clip pb-20 pt-8 sm:pb-24 sm:pt-12"
+    >
+      <div className="grid items-center gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-8">
         <div className="min-w-0">
-          <Reveal>
+          <div data-hero-fade>
             <Eyebrow>Your personal AI travel agent</Eyebrow>
-          </Reveal>
+          </div>
 
-          <Reveal delay={0.06}>
-            <h1 className="mt-5 text-[clamp(2.75rem,6vw,5rem)] font-extrabold leading-[1.05] tracking-[-0.03em] text-ink">
-              Where to{" "}
-              <span className="relative inline-block font-script font-semibold italic">
-                <GradientText underline>next?</GradientText>
+          <div className="relative mt-5">
+            <h1
+              id="hero-heading"
+              className="hero-title display text-[clamp(4rem,11vw,9.5rem)] text-ink"
+            >
+              <span className="block overflow-hidden">
+                <span data-hero-line className="block">
+                  WHERE
+                </span>
               </span>
-              {/* Paper plane on a slow dashed loop, hidden from screen readers. */}
-              <span
-                aria-hidden="true"
-                className="relative ml-2 hidden h-10 w-10 align-middle sm:inline-block"
-              >
-                <motion.span
-                  className="absolute left-0 top-0"
-                  animate={
-                    reduced
-                      ? undefined
-                      : { x: [0, 6, 10, 6, 0], y: [0, -4, 2, 6, 0], rotate: [-12, -4, -8, -14, -12] }
-                  }
-                  transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-                >
-                  <Send className="h-7 w-7 text-primary" strokeWidth={1.75} />
-                </motion.span>
-                <svg viewBox="0 0 80 30" className="absolute left-2 top-6 h-6 w-20 text-primary/60">
-                  <path
-                    d="M2 8 C 24 24, 48 25, 76 6"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeDasharray="2 6"
-                    strokeLinecap="round"
-                  />
-                </svg>
+              <span className="my-1 block overflow-hidden sm:my-2">
+                <span data-hero-line className="inline-block -rotate-2 border-2 border-ink bg-coral px-3 leading-[0.85] shadow-[5px_5px_0_var(--ink)] sm:px-5">
+                  TO
+                </span>
+              </span>
+              <span className="block overflow-hidden">
+                <span data-hero-line className="block">
+                  NEXT?
+                </span>
               </span>
             </h1>
-          </Reveal>
 
-          <Reveal delay={0.12}>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              Let WanderWise plan your perfect journey — personalized, safe and unforgettable.
-              Tell us as much or as little as you like.
-            </p>
-          </Reveal>
-
-          <Reveal delay={0.18}>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <ButtonLink href="/planner" size="lg" arrow={<Send className="h-4 w-4" />}>
-                Start planning
-              </ButtonLink>
-              <ButtonLink
-                href="/explore"
-                variant="secondary"
-                size="lg"
-                className="gap-2 bg-white/70"
-              >
-                <Compass className="h-4 w-4 text-primary" aria-hidden="true" />
-                Explore ideas
-              </ButtonLink>
-            </div>
-          </Reveal>
-
-          <Reveal delay={0.24}>
-            <ul className="mt-8 flex flex-wrap gap-2">
-              {trustBadges.map(({ label, icon: Icon }) => (
-                <li
-                  key={label}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/55 px-3 py-1.5 text-xs font-semibold text-ink shadow-sm backdrop-blur-md"
-                >
-                  <Icon className="h-3.5 w-3.5 text-primary" strokeWidth={1.75} aria-hidden="true" />
-                  {label}
+            <ul className="absolute inset-0 hidden lg:block" aria-label="WanderWise highlights">
+              {highlights.map(({ label, icon: Icon, rotate, position }) => (
+                <li key={label} className={`absolute ${position}`}>
+                  <span data-hero-sticker-inner className="inline-block">
+                    <Sticker rotate={rotate} tone="paper" decorative={false} className="text-[11px]">
+                      <Icon className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                      {label}
+                    </Sticker>
+                  </span>
                 </li>
               ))}
             </ul>
-          </Reveal>
+          </div>
+
+          <p
+            data-hero-fade
+            className="hero-copy mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg"
+          >
+            Let WanderWise plan your perfect journey — personalized, safe and unforgettable.
+            Tell us as much or as little as you like.
+          </p>
+
+          <div data-hero-fade className="hero-actions mt-7 flex flex-wrap items-center gap-3">
+            <ButtonLink
+              href="/planner"
+              size="lg"
+              arrow={<ArrowRight className="h-4 w-4" />}
+            >
+              Start planning
+            </ButtonLink>
+            <ButtonLink href="/explore" variant="secondary" size="lg">
+              <Compass className="h-4 w-4 text-ember" aria-hidden="true" />
+              Explore ideas
+            </ButtonLink>
+          </div>
+
+          <ul
+            data-hero-fade
+            aria-label="WanderWise highlights"
+            className="mt-7 flex flex-wrap gap-2 lg:hidden"
+          >
+            {highlights.map(({ label, icon: Icon, rotate }) => (
+              <li key={label}>
+                <Sticker rotate={rotate} tone="paper" decorative={false} className="text-[11px]">
+                  <Icon className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                  {label}
+                </Sticker>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {/* ----- Visual column ----- */}
-        <div
-          ref={frameRef}
-          onPointerMove={handlePointerMove}
-          onPointerLeave={handlePointerLeave}
-          className="relative mx-auto w-full max-w-[34rem] pt-6 lg:pt-0"
-        >
-          <Reveal delay={0.1} y={0}>
-            <motion.div style={{ x: parallaxX, y: parallaxY }} className="relative">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-8 -z-10 rounded-[48px] bg-primary/15 blur-3xl"
-              />
-
-              <div className="glass overflow-hidden p-2.5 sm:p-3">
-                <div className="relative overflow-hidden rounded-[20px]">
-                  <Image
-                    src="/hero.svg"
-                    alt="Illustration of a traveller with a backpack looking over a Greek-island-style sea view, beside a signpost reading Explore, Discover, Travel, Repeat."
-                    width={880}
-                    height={680}
-                    priority
-                    sizes="(min-width: 1024px) 34rem, 100vw"
-                    className="h-auto w-full"
-                  />
-                </div>
+        <Parallax strength={8} className="relative mx-auto w-full max-w-[33rem]">
+          <div
+            data-hero-art
+            className="relative rotate-[1.8deg] rounded-[28px] border-2 border-ink bg-card p-2.5 shadow-[10px_10px_0_var(--ink)] sm:p-3"
+          >
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[18px] border-2 border-ink bg-sky">
+              <div
+                data-art-layer
+                className="absolute left-5 top-5 z-20 w-14 rotate-6 sm:w-16"
+              >
+                <Stamp className="h-auto w-full" />
               </div>
 
-              {/* Floating badges. Shown only in the desktop two-column hero so
-                  they never sit on top of the artwork in the stacked layout. */}
-              <FloatingBadge
-                phase={0}
-                className="absolute -right-4 bottom-[18%] hidden p-3 lg:flex"
+              <div data-art-layer className="absolute -right-2 top-2 z-10 w-24 sm:w-32">
+                <Sun className="h-auto w-full" />
+              </div>
+
+              <div data-art-layer className="absolute left-8 top-10 z-10 w-14">
+                <Plane className="h-auto w-full" />
+              </div>
+
+              <div
+                aria-hidden="true"
+                className="absolute right-[28%] top-[26%] h-5 w-16 rounded-full border-2 border-ink bg-card/90"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute right-[14%] top-[20%] h-4 w-10 rounded-full border-2 border-ink bg-card/90"
+              />
+
+              <div data-art-layer className="absolute inset-x-0 bottom-[20%] z-10 h-[58%]">
+                <Mountains className="h-full w-full" />
+              </div>
+
+              <div data-art-layer className="absolute inset-x-0 bottom-0 z-10 h-[34%]">
+                <Sea className="h-full w-full" />
+              </div>
+
+              <div
+                data-art-layer
+                className="absolute bottom-[7%] left-[8%] z-20 w-[25%] max-w-[120px]"
               >
-                <IconTile icon={ShieldCheck} size="sm" />
-                <span>
-                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted">
-                    Safety aware
-                  </span>
-                  <span className="block text-sm font-bold text-ink">Advisories checked</span>
+                <Backpacker className="h-auto w-full" />
+              </div>
+
+              <div
+                data-art-layer
+                className="absolute bottom-[8%] right-[4%] z-20 w-[24%] max-w-[112px]"
+              >
+                <Signpost className="h-auto w-full" />
+              </div>
+
+              <div className="absolute inset-x-0 top-0 z-30 flex items-center justify-between border-b-2 border-ink bg-card/95 px-3 py-1.5">
+                <span className="text-[9px] font-bold uppercase tracking-[0.16em]">
+                  Postcard from somewhere sunny
                 </span>
-              </FloatingBadge>
+                <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">
+                  Illustration
+                </span>
+              </div>
+            </div>
 
-              <FloatingBadge phase={2.5} className="absolute -right-3 top-6 hidden px-3 py-2 lg:flex">
-                <Wallet className="h-4 w-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
-                <span className="text-xs font-semibold text-ink">Budget-first ideas</span>
-              </FloatingBadge>
+            <div className="pointer-events-none absolute -bottom-4 left-4 z-30 hidden sm:block">
+              <Sticker rotate={-4} tone="sun">
+                Window seat?
+              </Sticker>
+            </div>
+            <div className="pointer-events-none absolute -right-4 top-[42%] z-30 hidden sm:block">
+              <Sticker rotate={5} tone="sky">
+                Golden hour
+              </Sticker>
+            </div>
+            <div className="pointer-events-none absolute -left-3 -top-4 z-30 hidden md:block">
+              <Sticker rotate={-8}>Chai stop</Sticker>
+            </div>
 
-              {/* Decorative sample plan. Deliberately aria-hidden and labelled. */}
+            <div className="absolute -bottom-6 -left-6 z-40 hidden xl:block">
               <SamplePlanCard />
-            </motion.div>
-          </Reveal>
-        </div>
+            </div>
+          </div>
+        </Parallax>
       </div>
     </section>
   );

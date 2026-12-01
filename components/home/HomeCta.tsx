@@ -1,44 +1,123 @@
-import { ArrowRight, Sparkles } from "lucide-react";
+"use client";
 
-import { ButtonLink, GlassCard, Reveal } from "@/components/wander";
+import Link from "next/link";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowRight } from "lucide-react";
 
-/**
- * Closing call to action. Same copy as before, now on a glass panel with a
- * soft violet wash behind the buttons.
- */
+import { Magnetic } from "@/components/motion/Magnetic";
+import { SplitReveal } from "@/components/motion/SplitReveal";
+import { Sticker } from "@/components/motion/Sticker";
+import { Plane } from "@/components/illustrations/Plane";
+import { Stamp } from "@/components/illustrations/Stamp";
+import { Suitcase } from "@/components/illustrations/Suitcase";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+/** Scene 9: coral closing poster with a magnetic round CTA and dropping props. */
 export function HomeCta() {
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+      media.add("(prefers-reduced-motion: no-preference)", () => {
+        const drops = gsap.utils.toArray<HTMLElement>("[data-cta-drop]", root.current);
+        const timeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: root.current,
+            start: "top 70%",
+            once: true,
+          },
+        });
+
+        if (drops.length) {
+          timeline.from(drops, {
+            y: -70,
+            opacity: 0,
+            rotate: -8,
+            duration: 0.7,
+            stagger: 0.09,
+            ease: "back.out(1.6)",
+          });
+        }
+
+        return () => timeline.kill();
+      });
+      return () => media.revert();
+    },
+    { scope: root },
+  );
+
   return (
-    <section className="mx-auto max-w-[1200px] px-4 pb-10 sm:px-6">
-      <Reveal>
-        <GlassCard className="relative overflow-hidden p-6 sm:p-10" glow>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-primary/10 blur-3xl"
-          />
+    <section
+      ref={root}
+      aria-labelledby="closing-heading"
+      className="relative overflow-hidden border-y-4 border-ink bg-coral py-20 text-ink sm:py-28"
+    >
+      <div className="section-shell relative z-10 text-center">
+        <p className="text-xs font-bold uppercase tracking-[0.18em]">Ready when you are</p>
+        <SplitReveal
+          as="h2"
+          id="closing-heading"
+          type="lines"
+          start="top 82%"
+          className="display display-h1 mx-auto mt-4 max-w-5xl text-ink"
+        >
+          Ready to plan your trip?
+        </SplitReveal>
+        <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-ink sm:text-lg">
+          Start with one detail. We will suggest the rest.
+        </p>
 
-          <div className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-            <div className="max-w-xl">
-              <p className="eyebrow">Ready when you are</p>
-              <h2 className="mt-2 text-[clamp(1.75rem,3.2vw,2.75rem)] font-bold leading-tight tracking-[-0.02em] text-ink">
-                Ready to plan your trip?
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base">
-                Start with one detail. We will suggest the rest.
-              </p>
-            </div>
-
-            <ButtonLink
+        <div className="mt-9 flex flex-col items-center gap-5">
+          <Magnetic strength={14}>
+            <Link
               href="/planner"
-              size="lg"
-              className="shrink-0"
-              arrow={<ArrowRight className="h-4 w-4" />}
+              className="group grid h-36 w-36 place-items-center rounded-full border-2 border-ink bg-sun text-center shadow-[6px_6px_0_var(--ink)] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0_var(--ink)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none sm:h-40 sm:w-40"
             >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Start planning
-            </ButtonLink>
+              <span>
+                <span className="display block text-lg leading-none sm:text-xl">Start</span>
+                <span className="display block text-lg leading-none sm:text-xl">planning</span>
+                <ArrowRight className="mx-auto mt-2 h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </span>
+            </Link>
+          </Magnetic>
+
+          <div className="flex flex-wrap justify-center gap-2">
+            <Sticker rotate={-4} tone="paper" className="text-[11px]">
+              Pack light
+            </Sticker>
+            <Sticker rotate={3} tone="sun" className="text-[11px]">
+              Window seat?
+            </Sticker>
           </div>
-        </GlassCard>
-      </Reveal>
+        </div>
+      </div>
+
+      <div
+        data-cta-drop
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-8 bottom-2 w-28 rotate-[-8deg] sm:left-6 sm:w-40 lg:left-16 lg:w-52"
+      >
+        <Suitcase className="h-auto w-full" />
+      </div>
+      <div
+        data-cta-drop
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-4 top-8 w-20 rotate-6 sm:right-10 sm:w-28"
+      >
+        <Stamp className="h-auto w-full" />
+      </div>
+      <div
+        data-cta-drop
+        aria-hidden="true"
+        className="pointer-events-none absolute right-[18%] top-[18%] hidden w-16 -rotate-6 lg:block"
+      >
+        <Plane className="h-auto w-full" />
+      </div>
     </section>
   );
 }

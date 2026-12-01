@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 
-import { FeatureBento } from "@/components/home/FeatureBento";
+import { StackedFeatures } from "@/components/home/FeatureBento";
+import { Faq } from "@/components/home/Faq";
 import { Hero } from "@/components/home/Hero";
 import { HomeCta } from "@/components/home/HomeCta";
 import { HowItWorks } from "@/components/home/HowItWorks";
-import { IdeasStrip } from "@/components/home/IdeasStrip";
+import { CrossingTicker } from "@/components/home/IdeasStrip";
+import { PostcardScene } from "@/components/home/PostcardScene";
+import { Statement } from "@/components/home/Statement";
+import { CuriosityWall } from "@/components/home/CuriosityWall";
 import { APP_NAME } from "@/lib/appName";
 
 export const metadata: Metadata = {
@@ -17,9 +21,13 @@ export default function HomePage() {
   return (
     <main>
       <Hero />
-      <IdeasStrip />
-      <FeatureBento />
+      <PostcardScene />
+      <CrossingTicker />
+      <Statement />
+      <StackedFeatures />
       <HowItWorks />
+      <CuriosityWall />
+      <Faq />
       <HomeCta />
     </main>
   );
