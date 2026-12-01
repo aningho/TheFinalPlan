@@ -205,31 +205,35 @@ links are used. WanderWise does not sell tickets.
 
 ---
 
-## Theme: sky blue, lavender and violet (light only)
+## Theme: sunny travel poster (light only)
 
-There is **one light theme only**. The old light/dark toggle, theme script, theme store and
-`dark:` classes are removed. `color-scheme: light` is set on `:root`.
+> **Updated redesign.** The UI now uses the warm "loud, sunny travel poster" system:
+> paper `#FBF3E7`, ink `#17211F`, coral `#FF5A1F`, sun `#FFC43D`, lagoon `#0E5A55`,
+> sky `#CFE6FF`, with Anton / DM Sans / Caveat and GSAP + Lenis motion. See
+> [`docs/REDESIGN_NOTES.md`](docs/REDESIGN_NOTES.md) for the full system and verification.
+> The historical glass-theme notes below are kept for context.
 
-All colors are controlled by CSS variables in `app/globals.css` and mapped to Tailwind in
-`tailwind.config.ts`.
+There is **one light theme only**. `color-scheme: light` is set on `:root`; there is no
+dark mode or theme toggle. All colors are controlled by CSS variables in `app/globals.css`
+and mapped to Tailwind in `tailwind.config.ts`.
 
 | Token | Value | Used for |
 |---|---|---|
-| `--bg-from` / `--bg-via` / `--bg-to` | `#DCEBFF` → `#E9E4FF` → `#FAF9FF` | Page background gradient |
-| `--surface` | white, used at ~70% with blur | Glass cards |
-| `--border` | `#DCE0F5` | Cards and inputs |
-| `--text` | `#0F1B4C` | Main text |
-| `--text-muted` | `#64748B` | Helper text and placeholders |
-| `--primary` | `#4F46E5` | Buttons, active tabs/chips, sliders, checkboxes |
-| `--primary-hover` | `#6D4AFF` | Hover state |
-| `--primary-foreground` | `#FFFFFF` | Text on violet controls |
-| `--accent-soft` | `#EEE9FF` | Active nav pill, tinted cards |
-| `--ring` | `#6D4AFF` | Focus rings |
+| `--paper` | `#FBF3E7` | Page background |
+| `--card` | `#FFFDF8` | Cards, forms |
+| `--ink` | `#17211F` | Text, outlines, dark sections |
+| `--muted` | `#55605C` | Secondary text |
+| `--coral` | `#FF5A1F` | Primary buttons and colour blocks |
+| `--ember` | `#B83A0B` | Coral-family text and links on light backgrounds |
+| `--lagoon` | `#0E5A55` | Deep section blocks |
+| `--sun` | `#FFC43D` | Stickers, highlights, selected states |
+| `--sky` | `#CFE6FF` | Soft blocks |
+| `--success` / `--warning` / `--danger` | `#1F6B3A` / `#7A4B00` / `#A81E1E` | Status text, always paired with icons/labels |
 
-The hero illustration is the original colourful scene (sky, yellow sun, blue sea, traveller,
-wooden signposts). Map tiles stay full colour; pins are violet and the route line is indigo.
-The budget donut uses blue-to-violet shades. Status colours are green for within budget/found
-prices, amber for warnings and red for errors.
+The hero, postcard, stamps, signpost and supporting art are original inline SVGs in
+`components/illustrations/`. Map tiles stay full colour; pins are sun and the route line is
+ember. The budget chart uses coral, sun, lagoon and sky. There is no glass blur or gradient
+text in the current system.
 
 ---
 
@@ -274,8 +278,10 @@ supabase/schema.sql        database, RLS policies and trigger
 docs/AUDIT.md              starting audit and final status
 docs/DECISIONS.md          decisions and trade-offs
 docs/AI_NOTES.md           how Gemini and Tavily work together
-design/DESIGN_NOTES.md     blue/violet design notes
-public/hero.svg            colourful hero illustration
+design/DESIGN_NOTES.md     historical glass-theme notes (superseded)
+docs/REDESIGN_NOTES.md     current sunny-poster design and verification
+components/motion/         Lenis + GSAP motion primitives
+components/illustrations/  original inline SVG artwork
 proxy.ts                   Next.js 16 session refresh
 ```
 

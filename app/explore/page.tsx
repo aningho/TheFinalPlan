@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { Compass, Search, Sparkles, TriangleAlert } from "lucide-react";
+import { Compass, Search, TriangleAlert } from "lucide-react";
 
 import { runDiscover } from "@/lib/client/api";
 import { GENERATION_STEPS } from "@/lib/constants";
@@ -14,6 +14,8 @@ import { DestinationCard } from "@/components/discover/DestinationCard";
 import { GenerationOverlay } from "@/components/planner/GenerationOverlay";
 import { SourceList } from "@/components/plan/PlanSection";
 import { TextInput } from "@/components/ui/FormControls";
+import { Sticker } from "@/components/motion/Sticker";
+import { Compass as CompassIllustration } from "@/components/illustrations/Compass";
 
 const INSPIRATION = [
   "old libraries",
@@ -29,6 +31,8 @@ const steps = [
   GENERATION_STEPS[2],
   "Comparing fit",
 ];
+
+const rotations = ["-4deg", "3deg", "-2deg", "4deg", "-3deg"];
 
 export default function ExplorePage() {
   const [query, setQuery] = useState("");
@@ -75,24 +79,27 @@ export default function ExplorePage() {
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <main className="section-shell py-8 sm:py-10">
       <GenerationOverlay open={loading} onCancel={cancel} steps={steps} />
 
-      <header className="glass p-6 sm:p-8">
-        <span className="eyebrow flex items-center gap-1.5">
-          <Compass className="h-4 w-4 text-primary" aria-hidden="true" />
+      <header className="glass relative overflow-hidden p-6 sm:p-8">
+        <div className="pointer-events-none absolute -right-4 -top-6 hidden w-28 rotate-6 opacity-40 sm:block">
+          <CompassIllustration className="h-auto w-full" />
+        </div>
+        <span className="eyebrow flex w-fit items-center gap-1.5">
+          <Compass className="h-4 w-4" aria-hidden="true" />
           Explore by interest
         </span>
-        <h1 className="mt-2 text-[clamp(1.75rem,3.2vw,2.75rem)] font-bold leading-tight tracking-[-0.02em] text-ink">
+        <h1 className="display display-h2 mt-4 max-w-3xl text-ink">
           Follow a curiosity, not a top-10 list
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
           Search for something specific — old libraries, scuba, street food, railway history —
           and we&apos;ll suggest three places worth considering. No destination required.
         </p>
 
         <form
-          className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-end"
+          className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end"
           onSubmit={(event) => {
             event.preventDefault();
             void search(query);
@@ -105,17 +112,21 @@ export default function ExplorePage() {
             value={query}
             onValueChange={setQuery}
             maxLength={300}
-            className="flex-1"
+            className="flex-1 [&_input]:h-14 [&_input]:rounded-full [&_input]:border-2 [&_input]:border-ink [&_input]:bg-card [&_input]:pl-11 [&_input]:pr-5 [&_input]:text-base [&_input]:shadow-[4px_4px_0_var(--ink)]"
           />
-          <button type="submit" disabled={loading || !query.trim()} className="btn-primary shrink-0 text-xs">
+          <button
+            type="submit"
+            disabled={loading || !query.trim()}
+            className="btn-primary h-14 shrink-0 px-6 text-sm"
+          >
             <Search className="h-4 w-4" aria-hidden="true" />
             Find places
           </button>
         </form>
 
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-muted">Try:</span>
-          {INSPIRATION.map((idea) => (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">Try:</span>
+          {INSPIRATION.map((idea, index) => (
             <button
               key={idea}
               type="button"
@@ -123,7 +134,8 @@ export default function ExplorePage() {
                 setQuery(idea);
                 void search(idea);
               }}
-              className="chip text-[10px]"
+              className="sticker min-h-[44px] cursor-pointer text-[10px] transition hover:-translate-y-0.5 hover:bg-coral"
+              style={{ "--sticker-rotate": rotations[index % rotations.length] } as React.CSSProperties}
             >
               {idea}
             </button>
@@ -134,7 +146,7 @@ export default function ExplorePage() {
       {error ? (
         <div
           role="alert"
-          className="mt-4 flex items-start gap-2 rounded-2xl border border-border bg-accent-soft p-3 text-xs leading-relaxed text-ink   "
+          className="status-danger mt-4 flex items-start gap-2 rounded-2xl p-3 text-xs leading-relaxed"
         >
           <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           {error}
@@ -156,9 +168,15 @@ export default function ExplorePage() {
               title: "Go from here",
               text: "When a place catches your eye, use the planner to build the full trip.",
             },
-          ].map((card) => (
-            <div key={card.title} className="glass-soft p-4">
-              <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
+          ].map((card, index) => (
+            <div
+              key={card.title}
+              className="glass-soft p-4 motion-safe:animate-rise"
+              style={{ animationDelay: `${index * 90}ms` }}
+            >
+              <Sticker rotate={index === 1 ? 3 : -3} tone="sky" className="text-[9px]">
+                Curiosity {index + 1}
+              </Sticker>
               <h2 className="mt-2 text-sm font-bold text-ink">{card.title}</h2>
               <p className="mt-1 text-[11px] leading-relaxed text-muted">{card.text}</p>
             </div>
@@ -168,12 +186,12 @@ export default function ExplorePage() {
 
       {result ? (
         <>
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-2">
+          <div className="mt-7 flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 className="text-xl font-extrabold tracking-tight text-ink">
+              <h2 className="display text-2xl leading-none text-ink sm:text-3xl">
                 Ideas for “{searchedQuery}”
               </h2>
-              <p className="text-[11px] text-muted">
+              <p className="mt-1 text-[11px] text-muted">
                 Generated {formatDateTime(result.generatedAt)}
                 {result.mock ? " · sample data in mock mode" : ""}
               </p>
@@ -185,12 +203,18 @@ export default function ExplorePage() {
 
           {result.recommendations.length ? (
             <div className="mt-4 grid gap-4 lg:grid-cols-3" aria-live="polite">
-              {result.recommendations.map((recommendation) => (
-                <DestinationCard key={recommendation.name} recommendation={recommendation} />
+              {result.recommendations.map((recommendation, index) => (
+                <div
+                  key={recommendation.name}
+                  className="h-full motion-safe:animate-rise"
+                  style={{ animationDelay: `${index * 90}ms` }}
+                >
+                  <DestinationCard recommendation={recommendation} />
+                </div>
               ))}
             </div>
           ) : (
-            <div className="glass mt-4 p-6 text-center">
+            <div className="glass mt-4 p-8 text-center">
               <p className="text-sm font-semibold text-ink">No recommendations came back.</p>
               <p className="mt-1 text-xs text-muted">
                 Try a broader interest, or use the planner with a budget and dates.
@@ -201,11 +225,16 @@ export default function ExplorePage() {
           <div className="glass mt-4 p-5">
             {result.assumptions.length ? (
               <>
-                <h2 className="text-xs font-bold uppercase tracking-wide text-ink">What we assumed</h2>
+                <h2 className="text-xs font-bold uppercase tracking-wide text-ink">
+                  What we assumed
+                </h2>
                 <ul className="mt-2 space-y-1">
                   {result.assumptions.map((assumption) => (
-                    <li key={assumption} className="flex items-start gap-2 text-[11px] leading-relaxed text-muted">
-                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                    <li
+                      key={assumption}
+                      className="flex items-start gap-2 text-[11px] leading-relaxed text-muted"
+                    >
+                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-ember" />
                       {assumption}
                     </li>
                   ))}
@@ -213,7 +242,9 @@ export default function ExplorePage() {
               </>
             ) : null}
             <h2 className="mt-4 text-xs font-bold uppercase tracking-wide text-ink">Sources</h2>
-            <div className="mt-2"><SourceList sources={result.sources} /></div>
+            <div className="mt-2">
+              <SourceList sources={result.sources} />
+            </div>
             <p className="mt-3 text-[10px] leading-relaxed text-muted">
               Ideas are planning guidance, not live availability. Check travel time, opening hours
               and prices before you commit.

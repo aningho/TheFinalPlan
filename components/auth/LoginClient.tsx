@@ -123,10 +123,10 @@ export function LoginClient({
   if (sentMagic) {
     return (
       <div className="glass p-6 sm:p-8">
-        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-accent-soft text-primary">
+        <span className="grid h-12 w-12 place-items-center rounded-full border-2 border-ink bg-sun text-ink">
           <Mail className="h-6 w-6" aria-hidden="true" />
         </span>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink">
+        <h1 className="display mt-4 text-3xl leading-none text-ink">
           Check your email for a sign-in link
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -146,8 +146,8 @@ export function LoginClient({
 
   return (
     <div className="glass p-6 sm:p-8">
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">Your account</p>
-      <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink">Welcome back</h1>
+      <p className="eyebrow">Your account</p>
+      <h1 className="display mt-3 text-3xl leading-none text-ink">Welcome back</h1>
       <p className="mt-2 text-sm leading-relaxed text-muted">
         Sign in to see your saved trips and pick up where you left off.
       </p>

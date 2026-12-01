@@ -1,5 +1,9 @@
 # WanderWise design notes
 
+> **Superseded.** These notes describe the earlier "Soft Glass Travel" theme. The current
+> "loud, sunny travel poster" redesign is documented in
+> [`docs/REDESIGN_NOTES.md`](../docs/REDESIGN_NOTES.md).
+
 WanderWise uses one **light sky-blue, lavender and violet glass** theme. There is no dark
 mode, no toggle and no `prefers-color-scheme` branch. `color-scheme: light` is set once.
 

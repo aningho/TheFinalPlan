@@ -135,10 +135,10 @@ export function SignupClient({
   if (confirming) {
     return (
       <div className="glass p-6 sm:p-8">
-        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-accent-soft text-primary">
+        <span className="grid h-12 w-12 place-items-center rounded-full border-2 border-ink bg-sun text-ink">
           <Mail className="h-6 w-6" aria-hidden="true" />
         </span>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink">Check your email</h1>
+        <h1 className="display mt-4 text-3xl leading-none text-ink">Check your email</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           We sent a confirmation link to{" "}
           <span className="font-semibold text-ink">{sentEmail}</span>. Click it to finish creating
@@ -194,8 +194,8 @@ export function SignupClient({
 
   return (
     <div className="glass p-6 sm:p-8">
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">Your account</p>
-      <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink">
+      <p className="eyebrow">Your account</p>
+      <h1 className="display mt-3 text-3xl leading-[0.95] text-ink">
         Create your WanderWise account
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-muted">

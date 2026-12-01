@@ -64,7 +64,7 @@ export function ResetPasswordClient() {
   if (checking || loading) {
     return (
       <div className="glass grid min-h-56 place-items-center p-6">
-        <Loader2 className="h-6 w-6 animate-spin text-muted" aria-label="Checking reset link" />
+        <Loader2 className="h-6 w-6 animate-spin text-ember" aria-label="Checking reset link" />
       </div>
     );
   }
@@ -72,10 +72,10 @@ export function ResetPasswordClient() {
   if (!user) {
     return (
       <div className="glass p-6 sm:p-8">
-        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-accent-soft text-ink">
+        <span className="grid h-12 w-12 place-items-center rounded-full border-2 border-ink bg-sun text-ink">
           <LockKeyhole className="h-6 w-6" aria-hidden="true" />
         </span>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink">
+        <h1 className="display mt-4 text-3xl leading-[0.95] text-ink">
           This reset link is invalid or expired
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -91,10 +91,10 @@ export function ResetPasswordClient() {
   if (done) {
     return (
       <div className="glass p-6 sm:p-8">
-        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-accent-soft text-ink">
+        <span className="grid h-12 w-12 place-items-center rounded-full border-2 border-ink bg-sun text-ink">
           <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
         </span>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink">Password updated</h1>
+        <h1 className="display mt-4 text-3xl leading-none text-ink">Password updated</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           Taking you to your trips…
         </p>
@@ -107,8 +107,8 @@ export function ResetPasswordClient() {
 
   return (
     <div className="glass p-6 sm:p-8">
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">Account help</p>
-      <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink">Choose a new password</h1>
+      <p className="eyebrow">Account help</p>
+      <h1 className="display mt-3 text-3xl leading-none text-ink">Choose a new password</h1>
       <p className="mt-2 text-sm leading-relaxed text-muted">
         You are signed in through the recovery link. Set a new password for {user.email}.
       </p>

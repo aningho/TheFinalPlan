@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
+import gsap from "gsap";
+import { Flip } from "gsap/Flip";
 import {
   AlertTriangle,
   ArrowRight,
@@ -37,6 +39,10 @@ import { cn, errorMessage } from "@/lib/utils";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Modal } from "@/components/ui/Modal";
 import { Skeleton } from "@/components/wander";
+import { Suitcase } from "@/components/illustrations/Suitcase";
+import { Compass as CompassIllustration } from "@/components/illustrations/Compass";
+
+gsap.registerPlugin(Flip);
 
 function BudgetIcon({ status }: { status: "within" | "over" | "unset" }) {
   if (status === "over") return <AlertTriangle className="h-3 w-3" aria-hidden="true" />;
@@ -55,6 +61,31 @@ export function TripsPageClient() {
   const [renameValue, setRenameValue] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<SavedTrip | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const flipState = useRef<Flip.FlipState | null>(null);
+
+  function captureFlip() {
+    const grid = gridRef.current;
+    if (!grid) return;
+    flipState.current = Flip.getState(grid.querySelectorAll("[data-flip-id]"));
+  }
+
+  useLayoutEffect(() => {
+    if (!flipState.current) return;
+    const state = flipState.current;
+    flipState.current = null;
+    const animation = Flip.from(state, {
+      duration: 0.45,
+      ease: "expo.out",
+      absolute: true,
+      onComplete: () => {
+        gsap.set("[data-flip-id]", { clearProps: "position,width,height" });
+      },
+    });
+    return () => {
+      animation.kill();
+    };
+  }, [trips]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setOldTripCount(guestTripCount()), 0);
@@ -75,6 +106,7 @@ export function TripsPageClient() {
       listTrips()
         .then((next) => {
           if (!active) return;
+          captureFlip();
           setTrips(next);
           setLoading(false);
         })
@@ -105,6 +137,7 @@ export function TripsPageClient() {
     if (!clean) return;
 
     const previous = trips;
+    captureFlip();
     setTrips((current) => {
       const changed = current.find((trip) => trip.id === id);
       if (!changed) return current;
@@ -139,6 +172,7 @@ export function TripsPageClient() {
     try {
       const copy = await duplicateTrip(id);
       if (!copy) throw new Error("That trip no longer exists.");
+      captureFlip();
       setTrips((current) => [copy, ...current]);
       setNotice("Trip duplicated.");
     } catch (caught) {
@@ -152,6 +186,7 @@ export function TripsPageClient() {
     if (!deleteTarget) return;
     const target = deleteTarget;
     const previous = trips;
+    captureFlip();
     setTrips((current) => current.filter((trip) => trip.id !== target.id));
     setDeleteTarget(null);
     setError("");
@@ -189,14 +224,15 @@ export function TripsPageClient() {
   if (!user) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-        <div className="glass p-8 text-center sm:p-10">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-accent-soft text-primary">
+        <div className="glass relative overflow-hidden p-8 text-center sm:p-10">
+          <div className="pointer-events-none absolute -right-8 -top-6 w-36 rotate-6 opacity-20">
+            <Suitcase className="h-auto w-full" />
+          </div>
+          <span className="mx-auto grid h-16 w-16 place-items-center rounded-full border-2 border-ink bg-sun text-ink">
             <LockKeyhole className="h-7 w-7" aria-hidden="true" />
           </span>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink">
-            You&apos;re not signed in
-          </h1>
-          <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-muted">
+          <h1 className="display display-h2 mt-5 text-ink">You&apos;re not signed in</h1>
+          <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-muted">
             My Trips keeps your saved travel plans in one place. Sign in to see them, or create a
             free account to start saving.
           </p>
@@ -208,7 +244,7 @@ export function TripsPageClient() {
               "Rename, edit and organise your trips",
             ].map((benefit) => (
               <li key={benefit} className="flex items-start gap-2 text-sm text-ink">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" strokeWidth={3} aria-hidden="true" />
                 {benefit}
               </li>
             ))}
@@ -255,11 +291,9 @@ export function TripsPageClient() {
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">Your library</p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-            My Trips
-          </h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+          <p className="eyebrow">Your library</p>
+          <h1 className="display display-h2 mt-3 text-ink">My Trips</h1>
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
             Synced to your account, so your trips follow you to other devices.
           </p>
         </div>
@@ -292,28 +326,35 @@ export function TripsPageClient() {
           ))}
         </div>
       ) : !trips.length ? (
-        <div className="glass p-10 text-center">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-accent-soft text-accent">
+        <div className="glass relative overflow-hidden p-10 text-center">
+          <div className="pointer-events-none absolute -left-8 bottom-2 w-32 -rotate-6 opacity-20">
+            <CompassIllustration className="h-auto w-full" />
+          </div>
+          <span className="mx-auto grid h-16 w-16 place-items-center rounded-full border-2 border-ink bg-sun text-ink">
             <Bookmark className="h-7 w-7" aria-hidden="true" />
           </span>
-          <h2 className="mt-4 text-2xl font-extrabold text-ink">No saved trips yet. Plan one!</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">
+          <h2 className="display display-h2 mt-5 text-ink">No saved trips yet. Plan one!</h2>
+          <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-muted">
             Generate a plan and save it with one click. Your trips stay in your account and open on
             any device.
           </p>
-          <Link href="/planner" className="btn-primary mt-5 text-xs">
+          <Link href="/planner" className="btn-primary mt-6 text-xs">
             Start planning
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div ref={gridRef} className="grid gap-3 md:grid-cols-2">
           {trips.map((trip) => {
             const budget = trip.plan.budget;
             const budgetStatus =
               budget.status === "over" ? "over" : budget.status === "within" ? "within" : "unset";
             return (
-              <article key={trip.id} className="glass flex flex-col p-5">
+              <article
+                key={trip.id}
+                data-flip-id={trip.id}
+                className="glass luggage-tag tilt-hover flex flex-col p-5 pl-12"
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-accent">
@@ -362,7 +403,9 @@ export function TripsPageClient() {
                         </button>
                       </div>
                     ) : (
-                      <h2 className="mt-0.5 truncate text-lg font-extrabold text-ink">{trip.title}</h2>
+                      <h2 className="display mt-1 truncate text-xl leading-none text-ink">
+                        {trip.title}
+                      </h2>
                     )}
                     <p className="mt-1 text-[11px] text-muted">
                       Last updated {formatDate(trip.updatedAt.slice(0, 10))}
@@ -376,7 +419,7 @@ export function TripsPageClient() {
                 </div>
 
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  <div className="rounded-xl bg-white/45 p-2.5">
+                  <div className="rounded-xl border border-ink/15 bg-paper p-2.5">
                     <p className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wide text-muted">
                       <CalendarDays className="h-3 w-3" aria-hidden="true" />
                       Dates
@@ -385,7 +428,7 @@ export function TripsPageClient() {
                       {formatDateRange(trip.plan.facts.startDate, trip.plan.facts.endDate)}
                     </p>
                   </div>
-                  <div className="rounded-xl bg-white/45 p-2.5">
+                  <div className="rounded-xl border border-ink/15 bg-paper p-2.5">
                     <p className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-wide text-muted">
                       <Users className="h-3 w-3" aria-hidden="true" />
                       Trip length
@@ -402,10 +445,10 @@ export function TripsPageClient() {
                   className={cn(
                     "mt-2 inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-semibold",
                     budgetStatus === "over"
-                      ? "border border-amber-300 bg-amber-50 text-amber-800"
+                      ? "border-2 border-warning/40 bg-warning-soft text-warning"
                       : budgetStatus === "within"
-                        ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
-                        : "bg-white/60 text-muted",
+                        ? "border-2 border-success/40 bg-success-soft text-success"
+                        : "border border-ink/20 bg-paper text-muted",
                   )}
                 >
                   <BudgetIcon status={budgetStatus} />
