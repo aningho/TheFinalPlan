@@ -142,6 +142,19 @@ export const enrichmentRequestSchema = z
     allergies: z.string().optional(),
     peopleWithKids: z.boolean().optional(),
     peopleWithSeniors: z.boolean().optional(),
+    // Part 4: the planner targets let the food search aim for enough places.
+    pace: z.string().optional(),
+    interests: z.array(z.string()).optional(),
+    tripTargets: z
+      .object({
+        foodPerFullDay: z.number().int().min(2).max(6),
+        foodTarget: z.number().int().min(1).max(120),
+        foodCandidateTarget: z.number().int().min(1).max(200),
+        ageRule: z.enum(["kids", "seniors", "adults"]),
+        sightsPerDayMin: z.number().int().min(1).max(8),
+        sightsPerDayMax: z.number().int().min(1).max(8),
+      })
+      .optional(),
   })
   .strict();
 

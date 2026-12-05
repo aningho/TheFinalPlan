@@ -43,7 +43,63 @@ is used everywhere else, so it stays.
 
 ---
 
-## Part 2 — My Trips delete flicker
+## Part 4 — Food stops and places scale with the trip length
+
+### What was built
+
+- **`lib/ai/trip-targets.ts`** — `getTripTargets(request)` returns the food
+  count (4 per full day, so 2 days = 8 and 3 days = 12), the per-day sight
+  range for each pace, the sunrise allowance (one morning per three days,
+  never on arrival day, only for suitable interests/pace) and the late-night
+  allowance (adults only, one or two evenings, ending by 00:00).
+- **`lib/ai/trip-validation.ts`** — `validateTripCounts(plan, targets)` counts
+  per day, checks repeats and the age rule, and returns exact gap sentences.
+  `repairTripContent` makes **one** model repair call, re-validates, then
+  fills anything left deterministically with "local dish stop" and clearly
+  marked local place entries. No business is ever invented.
+- **Plan route** (`app/api/plan/route.ts`) now passes the target block to the
+  prompt as both text and numbers, then runs the repair loop before returning.
+- **Itinerary prompt** documents the counts, the repeat rules, the sunrise
+  and late-night rules and the local-dish fallback.
+- **Food enrichment** receives the same targets (via `enrichmentRequestFor`)
+  and adds meal-specific searches on longer trips, aiming ~30% above the
+  target. Missing meal slots are filled with a "local dish stop" marked `NA`.
+- **UI**: three tags only — "Optional", "Repeat visit", "Local dish stop" —
+  using the existing chip style. No layout or colour changes.
+
+### Age rule mapping (real planner fields)
+
+| Field | Values treated as |
+|---|---|
+| `health.ageGroups` | `Under 12`, `13–19` → kids; `60+` → seniors |
+| `extras.withKids` | kids |
+| `extras.withSeniors` | seniors |
+| `interests` contains `Nightlife`, or `specialInterests` / `uniqueTrip` mentions party/bar/pub/club/friends/couple | nightlife wanted |
+
+Kids win in a mixed group, then seniors, then adults. With kids the validator
+removes any bar/pub/club and inserts a family-friendly evening.
+
+### Verified with a real Gemini call
+
+- A 2-day Goa trip returned 7 of the 8 target food stops (arrival day 3, full
+  day 4) with distinct places.
+- A 2-day trip with "Under 12" + "with kids" and Nightlife selected returned
+  zero bars, pubs or clubs, and 3 food + 3 sights per day.
+
+### Assumptions
+
+- "Full day" means a day that is neither the arrival nor the departure day.
+  A one-day trip is treated as a full day.
+- Arrival and departure days have no fixed food count: they keep the slots
+  that fit, with a hard floor of two.
+- Sunrise/late-night items are recognised by their place name and start/end
+  times (a sunrise item starts at or before 06:30; a late-night item ends at
+  or after 23:00). Tip text is not used for nightlife detection, so a warning
+  like "avoid the bar crowd" cannot flag a family stop.
+- The mock plan (used with no API keys) is unchanged sample data. The targets
+  apply to the real AI path; the mock already shows NA/estimate labels.
+
+---
 
 ### What was checked
 

@@ -707,7 +707,19 @@ function PlaceCell({
           {place.vegFriendly === "yes" ? "veg" : place.vegFriendly === "no" ? "non-veg" : "veg?"}
         </span>
       </div>
-      <p className="mt-0.5 text-[11px] font-semibold leading-snug text-ink">{place.name}</p>
+      <p className="mt-0.5 text-[11px] font-semibold leading-snug text-ink">
+        {place.name}
+        {place.famousFor.some((item) => /repeat visit/i.test(item)) ? (
+          <span className="ml-1.5 rounded-full border border-ink/20 bg-card px-1.5 py-0.5 text-[9px] font-semibold text-muted">
+            Repeat visit
+          </span>
+        ) : null}
+        {/local dish stop/i.test(place.famousFor.join(" ")) ? (
+          <span className="ml-1.5 rounded-full border border-ink/20 bg-card px-1.5 py-0.5 text-[9px] font-semibold text-muted">
+            Local dish stop
+          </span>
+        ) : null}
+      </p>
       <p className="text-[10px] text-muted">
         {[place.type, place.area, place.cuisine].filter(Boolean).join(" · ")}
       </p>

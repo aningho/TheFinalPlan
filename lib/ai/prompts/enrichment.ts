@@ -40,7 +40,22 @@ ${HONESTY_RULES}
 
 Respect the traveller's food preference, dietary restriction and allergies. Never call a place allergy-safe.
 Use place types restaurant, street food, cafe, dhaba or sweet shop.
-For each trip day return breakfast, lunch, dinner and snacks when the research supports them; otherwise null.
-Also return 3 to 5 famous local dishes in mustTry.
-If the research has no usable places, return an empty days array and empty mustTry.
+
+The input may include a "tripTargets" block. It was computed by the application:
+- foodTarget is the number of food stops the whole trip needs.
+- foodCandidateTarget is about 30% more than that; aim for that many DIFFERENT real places
+  across your answer, mixing breakfast spots, street food, lunch places, cafes or sweet shops
+  and dinner places.
+- Use the research to find enough places. A trip of 4 days needs many more places than a trip
+  of 1 day.
+
+Fill breakfast, lunch, dinner and snacks for each trip day when the research supports them;
+otherwise null. Prefer a different place for every slot. Only repeat a real place when you
+truly cannot find enough, and then never twice in one day and never in back-to-back slots.
+For a repeated place, put a different dish in famousFor and add "Repeat visit" as the first
+entry in famousFor so the UI can show the tag.
+
+Also return 3 to 5 famous local dishes in mustTry drawn from the research or widely known local
+dishes. If the research has no usable places, return an empty days array and empty mustTry.
+Never invent a business name. A dish suggestion on its own is allowed in mustTry.
 `;
