@@ -49,6 +49,7 @@ export function enrichmentRequestFor(
     budget: request.budget,
     budgetMode: request.budgetMode,
     startDate: plan.facts.startDate ?? undefined,
+    endDate: plan.facts.endDate ?? undefined,
     travelType: request.travelType,
     travelModes: request.travelModes,
     accommodation: request.accommodation,

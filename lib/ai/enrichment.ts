@@ -127,16 +127,20 @@ export function queriesForHotels(input: EnrichmentRequest): string[] {
   const styles = input.accommodation?.filter((style) => style !== "Any").join(" ") ?? "";
   return [
     `best ${styles} hotels ${destination(input)} ${perNightBudget(input)} ${monthYear(input)}`,
-    `hotels near ${destination(input)} reviews rating price per night`,
+    `makemytrip hotels ${destination(input)} price per night reviews rating ${monthYear(input)}`,
+    `makemytrip ${destination(input)} hotel tariffs taxes and fees star rating`,
   ].filter((query) => query.replace(/\s+/g, " ").trim().length > 0);
 }
 
 export async function researchForHotels(input: EnrichmentRequest): Promise<ResearchResult> {
-  const [first, second] = queriesForHotels(input);
+  const [first, second, third] = queriesForHotels(input);
   const groups = await Promise.all([
     researchWithFallback(first, HOTEL_DOMAINS.primary, HOTEL_DOMAINS.fallback),
     second
-      ? researchWithFallback(second, HOTEL_DOMAINS.primary, HOTEL_DOMAINS.fallback, 3)
+      ? researchWithFallback(second, HOTEL_DOMAINS.primary, HOTEL_DOMAINS.fallback, 4)
+      : Promise.resolve(null),
+    third
+      ? researchWithFallback(third, HOTEL_DOMAINS.primary, HOTEL_DOMAINS.fallback, 3)
       : Promise.resolve(null),
   ]);
   return mergeResearch(groups.filter((group): group is ResearchResult => group !== null));

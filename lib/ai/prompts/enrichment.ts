@@ -19,6 +19,11 @@ ${HONESTY_RULES}
 Choose up to 3 options from the research, labelled exactly "Budget", "Best value" and "Comfort".
 Match them to the traveller's accommodation styles and budget when the research supports it.
 For each option fill every field in the schema. If the research has no usable hotel, return an empty options array.
+MakeMyTrip pages often quote a room price before taxes. Put that base per-night price in
+pricePerNight and only use priceStatus "found" when the research states the number. Do not add a
+tax rate yourself — leave totalForStay null and the application will compute the stay total.
+Copy the hotel name exactly as the research shows it, so the application can match the real
+MakeMyTrip link. Never invent a hotel id, booking URL or review count.
 `;
 
 export const TRANSPORT_PROMPT = `You are WanderWise Extras, comparing intercity transport.

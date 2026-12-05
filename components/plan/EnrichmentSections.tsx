@@ -32,6 +32,7 @@ import type {
   TransportResult,
 } from "@/lib/schemas/enrichment";
 import { enrichmentRequestFor, runFood, runHotels, runTransport } from "@/lib/client/enrichment";
+import { hotelListingUrl } from "@/lib/client/hotel-links";
 import { errorMessage } from "@/lib/utils";
 import { MAKE_MY_TRIP_URLS } from "@/lib/ai/sources";
 import { PlanSection } from "@/components/plan/PlanSection";
@@ -328,9 +329,18 @@ export function HotelsSection({
                   </p>
                   <p className="text-[10px] text-muted">
                     {option.totalForStay !== null && option.priceStatus !== "na"
-                      ? `${formatINR(option.totalForStay)} for ${nightsFor(plan)} nights`
+                      ? `${formatINR(option.totalForStay)} for ${nightsFor(plan)} nights${
+                          option.taxesAndFees === null || option.taxesAndFees === undefined
+                            ? " · before taxes"
+                            : ""
+                        }`
                       : "Total: NA"}
                   </p>
+                  {option.taxesAndFees !== null && option.taxesAndFees !== undefined ? (
+                    <p className="text-[10px] text-muted">
+                      Taxes &amp; fees: {formatINR(option.taxesAndFees)}
+                    </p>
+                  ) : null}
 
                   {option.amenities.length ? (
                     <p className="mt-2 text-[10px] text-muted">{option.amenities.slice(0, 3).join(" · ")}</p>
@@ -350,7 +360,13 @@ export function HotelsSection({
                       rel="noopener noreferrer sponsored"
                       className="btn-secondary px-2.5 py-1.5 text-[10px]"
                     >
-                      {option.bookingUrl?.includes("makemytrip") ? "Book on MakeMyTrip" : "View deal"}
+                      {option.bookingUrlKind === "hotel"
+                        ? "Book on MakeMyTrip"
+                        : option.bookingUrlKind === "search"
+                          ? "Search on MakeMyTrip"
+                          : option.bookingUrl?.includes("makemytrip")
+                            ? "Book on MakeMyTrip"
+                            : "View deal"}
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                     <button
@@ -385,7 +401,7 @@ export function HotelsSection({
             {data?.note ?? "Keep the approximate estimates below and check MakeMyTrip yourself."}
           </p>
           <a
-            href={MAKE_MY_TRIP_URLS.hotels}
+            href={hotelListingUrl(plan)}
             target="_blank"
             rel="noopener noreferrer sponsored"
             className="btn-secondary mt-3 text-[11px]"
