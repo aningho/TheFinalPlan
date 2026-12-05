@@ -5,6 +5,44 @@ and any limits found while building it.
 
 ---
 
+## Part 3 — Scroll-linked plane and dotted trail (removed)
+
+### What was found
+
+I searched by behaviour (`plane`, `airplane`, `journey`, `route`, `trail`,
+`stroke-dasharray`, `strokeDasharray`, `motionPath`, `MotionPath`, `scrub`,
+`useScroll`, fixed/absolute full-height `pointer-events-none` SVGs) and then
+checked each hit.
+
+| File | What it is | Action |
+|---|---|---|
+| `components/motion/ScrollProgress.tsx` | **The target.** A fixed right-edge rail (`h-[48svh]`) with an SVG dotted line (`strokeDasharray="2 9"`) and a lucide `Plane` icon translated down it on `window.scroll`. Rendered by `app/layout.tsx` on `/` and `/about`, desktop only. | **Removed** (file deleted) |
+| `app/layout.tsx` | Import and usage of `ScrollProgress` | **Removed** |
+| `app/globals.css` `.scroll-progress` rule inside the reduced-motion block | Hid the rail for reduced-motion users | **Removed** (the rule is now only `.steps-route, .steps-train`) |
+| `components/motion/IntroLoader.tsx` + `.intro-plane` CSS | One-time CSS intro: a plane and a dashed route inside the full-screen preloader | **Kept.** It is not scroll-linked and it is not the dotted rail on the page. |
+| `components/motion/HorizontalSteps.tsx` + `.steps-route` / `.steps-train` | The pinned "How it works" section: a dashed sun route and a moving **train** | **Kept.** Different section, different artwork, no plane. |
+| `components/illustrations/Plane.tsx` | Static inline plane illustration used in Hero, FeatureBento, HomeCta, Statement, PostcardScene, CuriosityWall | **Kept** — static art |
+| `components/layout/Navbar.tsx` lucide `Plane` | Logo/nav icon | **Kept** |
+| `components/planner/GenerationOverlay.tsx` dashed SVG | Progress doodle in the generating overlay | **Kept** — not scroll-linked |
+| `components/illustrations/*` dashed lines | Speed lines in AutoRickshaw, Backpacker, Train, Stamp | **Kept** — static art |
+
+No `MotionPathPlugin` or motion-path package exists in the project, so no
+plugin registration or `package.json` entry needed removing. `lucide-react`
+is used everywhere else, so it stays.
+
+### Verified
+
+- `.scroll-progress` elements on `/` after the change: **0**. Fixed-position
+  SVGs on the page: **0**.
+- Static plane paths still present: **7**; marquee tracks: **2**; navbar plane
+  icon: **1**; How-it-works route: **1**.
+- Scrolled Home and Planner: no console errors, no page errors. The page still
+  scrolls with Lenis.
+- No empty gap is left behind: the rail was `position: fixed` with no layout
+  box, and the layout wrapper was not changed.
+
+---
+
 ## Part 2 — My Trips delete flicker
 
 ### What was checked

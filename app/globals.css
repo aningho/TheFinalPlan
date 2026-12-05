@@ -653,7 +653,6 @@ body:has(select:focus) .planner-sticky {
     min-height: 240px !important;
   }
 
-  .scroll-progress,
   .steps-route,
   .steps-train {
     display: none !important;
