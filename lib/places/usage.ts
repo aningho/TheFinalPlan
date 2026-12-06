@@ -60,3 +60,11 @@ export function isProviderExhausted(now = Date.now()): boolean {
 export function resetPlacesUsage(): void {
   globalStore.__wanderwisePlacesUsage = undefined;
 }
+
+export function clearProviderExhausted(now = Date.now()): void {
+  const state = globalStore.__wanderwisePlacesUsage;
+  if (state) {
+    state.exhaustedUntil = 0;
+    state.day = utcDay(now);
+  }
+}

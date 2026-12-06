@@ -299,6 +299,16 @@ export async function generateTripShape(input: ShapeRequest): Promise<ShapeResul
       systemPrompt: TRIP_SHAPE_PROMPT,
       payload: shapePayload(input),
     });
+    const usable = result.data.days.filter(
+      (day) => day.touristPlaces > 0 || day.extras.length > 0,
+    );
+    if (usable.length === 0) {
+      return {
+        shape: clampTripShape(deterministicShape(input), input),
+        usedFallback: true,
+        notes: "The shape response had no usable days, so a standard day shape was used.",
+      };
+    }
     return {
       shape: clampTripShape(result.data, input),
       usedFallback: false,

@@ -36,6 +36,7 @@ export type PlacePoolItem = PlanPlace & {
   businessStatus?: string | null;
   location?: LocationPoint;
   openingHours?: string[];
+  kind?: "tourist" | "extra";
 };
 
 export type PublicPlace = PlanPlace;
@@ -52,6 +53,13 @@ export type AssignedDay = {
   day: number;
   availability: DayAvailability;
   touristPlaces: PlacePoolItem[];
+  extras: ResolvedExtra[];
+};
+
+export type PlannedDay = {
+  day: number;
+  availability: DayAvailability;
+  places: PlacePoolItem[];
   extras: ResolvedExtra[];
 };
 

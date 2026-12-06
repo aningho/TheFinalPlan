@@ -84,6 +84,18 @@ export function fuzzyTokenMatch(a: string, b: string): boolean {
   return textSimilarity(a, b) >= 0.75;
 }
 
+/** "Place 1" vs "Place 2": the same letters, only the number differs. */
+export function differsOnlyByNumber(a: string, b: string): boolean {
+  const stripDigits = (value: string) => value.replace(/\d+/g, "#");
+  return stripDigits(a) === stripDigits(b) && a !== b;
+}
+
+function sharesLongToken(a: string, b: string): boolean {
+  const left = a.split(/\s+/).filter((token) => token.length >= 4);
+  const right = b.split(/\s+/).filter((token) => token.length >= 4);
+  return left.some((token) => right.some((other) => fuzzyTokenMatch(token, other)));
+}
+
 function addressPrefix(address: string): string {
   return address
     .toLowerCase()
@@ -101,16 +113,18 @@ export function isDuplicateOf(candidate: PlacePoolItem, existing: PlacePoolItem)
   const right = normalizeName(existing.name);
   if (!left || !right) return false;
   if (left === right) return true;
+  if (differsOnlyByNumber(left, right)) return false;
   if (left.includes(right) || right.includes(left)) return true;
   if (jaccard(nameTokens(candidate.name), nameTokens(existing.name)) >= 0.8) return true;
-  if (textSimilarity(left, right) >= 0.8) return true;
+  if (sharesLongToken(left, right) && textSimilarity(left, right) >= 0.8) return true;
 
   const leftTokens = [...nameTokens(candidate.name)];
   const rightTokens = [...nameTokens(existing.name)];
   if (
     leftTokens.length &&
     rightTokens.length &&
-    leftTokens.every((token) => rightTokens.some((other) => fuzzyTokenMatch(token, other)))
+    leftTokens.every((token) => rightTokens.some((other) => fuzzyTokenMatch(token, other))) &&
+    leftTokens.some((token) => token.length >= 4)
   ) {
     return true;
   }
@@ -124,7 +138,7 @@ export function isDuplicateOf(candidate: PlacePoolItem, existing: PlacePoolItem)
     (left.includes(right) ||
       right.includes(left) ||
       jaccard(nameTokens(candidate.name), nameTokens(existing.name)) >= 0.5 ||
-      textSimilarity(left, right) >= 0.6)
+      (sharesLongToken(left, right) && textSimilarity(left, right) >= 0.6))
   ) {
     return true;
   }
