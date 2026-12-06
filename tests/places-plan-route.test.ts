@@ -6,10 +6,32 @@ vi.mock("@/lib/ai/gemini", async (importOriginal) => {
     ...actual,
     isMockMode: () => false,
     generateStructured: vi.fn(async (input: { payload: Record<string, unknown> }) => {
+      if ("missingPlaces" in input.payload) {
+        return {
+          data: {
+            places: [
+              { name: "Nahargarh Fort", reason: "A well-known viewpoint." },
+              { name: "Jal Mahal", reason: "A well-known lake palace." },
+              { name: "Albert Hall Museum", reason: "A well-known museum." },
+            ],
+          },
+          sources: [],
+          model: "mock",
+          usage: { inputTokens: 0, outputTokens: 0 },
+        };
+      }
       const googlePlaces = input.payload.googlePlaces as
         | { days: { day: number; touristPlaces: { name: string; placeId: string }[] }[] }
         | undefined;
-      const dayBlocks = googlePlaces?.days ?? [];
+      const targets = input.payload.targets as { days?: number } | undefined;
+      const fallbackDays = Array.from({ length: targets?.days ?? 2 }, (_, index) => ({
+        day: index + 1,
+        touristPlaces: [
+          { name: ["Nahargarh Fort", "Jal Mahal", "Albert Hall Museum"][index % 3], placeId: `fallback-${index}` },
+        ] as { name: string; placeId: string }[],
+      }));
+      const daysSource = googlePlaces?.days ? googlePlaces.days : fallbackDays;
+
       return {
         data: {
           destination: {
@@ -22,8 +44,8 @@ vi.mock("@/lib/ai/gemini", async (importOriginal) => {
             whyChosen: "Fits a short balanced trip.",
           },
           assumptions: [],
-          facts: { startDate: null, endDate: null, days: dayBlocks.length || 2, travellers: 2, tripType: "Round Trip" },
-          days: dayBlocks.map((day) => ({
+          facts: { startDate: null, endDate: null, days: daysSource.length || 2, travellers: 2, tripType: "Round Trip" },
+          days: daysSource.map((day) => ({
             day: day.day,
             date: null,
             title: `Day ${day.day} in Jaipur`,
@@ -233,5 +255,18 @@ describe("/api/plan with Google Places", () => {
     const googleCalls = fetchMock.mock.calls.length - callsBeforeReuse;
     expect(googleCalls).toBe(0);
     expect(secondBody.plan.placesRequestsUsed).toBe(0);
+  });
+
+  it("still produces a plan when the Google key is missing and notes the fallback", async () => {
+    vi.stubEnv("GOOGLE_PLACES_API_KEY", "");
+    const response = await POST(routeRequest());
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.plan.days.length).toBeGreaterThan(0);
+    expect(body.plan.placesRequestsUsed).toBe(0);
+    expect(body.plan.placesFallback).not.toBe("none");
+    expect(
+      body.plan.assumptions.some((line: string) => /AI|Google Places/i.test(line)),
+    ).toBe(true);
   });
 });
