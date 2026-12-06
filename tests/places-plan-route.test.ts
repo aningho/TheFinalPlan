@@ -213,12 +213,23 @@ describe("/api/plan with Google Places", () => {
     expect(Array.isArray(plan.placePool)).toBe(true);
     expect(plan.placeSources.google_places).toBeGreaterThan(0);
 
-    const touristStops = plan.days.flatMap((day: { items: { type: string; place: string; placeId?: string }[] }) =>
+    const touristStops = plan.days.flatMap((day: { items: { type: string; place: string; placeId?: string; reviewsCount?: number | null }[] }) =>
       day.items.filter((item) => item.type === "attraction"),
     );
     const names = touristStops.map((stop: { place: string }) => stop.place);
     expect(names.every((name: string) => name.startsWith("Landmark"))).toBe(true);
     expect(new Set(names).size).toBe(names.length);
+
+    const dayOne = plan.days[0].items.filter(
+      (item: { type: string }) => item.type === "attraction",
+    );
+    const allReviews = touristStops.map(
+      (stop: { reviewsCount?: number | null }) => stop.reviewsCount ?? 0,
+    );
+    const dayOneBest = Math.max(
+      ...dayOne.map((stop: { reviewsCount?: number | null }) => stop.reviewsCount ?? 0),
+    );
+    expect(dayOneBest).toBe(Math.max(...allReviews));
   });
 
   it("records the fallback source counts and honeypot ids", async () => {
