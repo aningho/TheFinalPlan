@@ -11,7 +11,7 @@ import { gapInstructions, repairTripContent, validateTripCounts } from "@/lib/ai
 import { generateMockPlan } from "@/lib/mock/plan";
 import { normalizePlanContent } from "@/lib/planNormalize";
 import { fallbackNote, fillWithAi, missingCount } from "@/lib/places/ai-fallback";
-import { buildPlannedDays, collectPlaces, countPlaceSources } from "@/lib/places/build-plan";
+import { buildPlannedDays, collectPlaces, countPlaceSources, fetchTouristFirstPage } from "@/lib/places/build-plan";
 import {
   applyKnownPlaceMetadata,
   allowedStopsForDay,
@@ -132,28 +132,35 @@ export async function POST(request: Request) {
       backups = planned.backups;
       fallback = "none";
     } else if (destination) {
-      const shapeResult = await generateTripShape({
-        destination: destination.name,
-        days: targets.days,
-        pace: targets.pace,
-        interests: tripRequest.interests ?? [],
-        ageGroups: tripRequest.health?.ageGroups ?? [],
-        withKids: Boolean(tripRequest.extras?.withKids),
-        withSeniors: Boolean(tripRequest.extras?.withSeniors),
-        wantsNightlife: (tripRequest.interests ?? []).includes("Nightlife"),
-        freeText: [tripRequest.specialInterests, tripRequest.uniqueTrip].filter(Boolean).join(" "),
-        startDate: tripRequest.startDate ?? null,
-        endDate: tripRequest.endDate ?? null,
-        today: new Date().toISOString().slice(0, 10),
-      });
+      const collectBase = {
+        request: tripRequest,
+        destination,
+        nightlifeAllowed: targets.lateNight.allowed && nightlifeRequested(tripRequest),
+        ageRule: targets.ageRule,
+      };
+      const [shapeResult, firstPage] = await Promise.all([
+        generateTripShape({
+          destination: destination.name,
+          days: targets.days,
+          pace: targets.pace,
+          interests: tripRequest.interests ?? [],
+          ageGroups: tripRequest.health?.ageGroups ?? [],
+          withKids: Boolean(tripRequest.extras?.withKids),
+          withSeniors: Boolean(tripRequest.extras?.withSeniors),
+          wantsNightlife: (tripRequest.interests ?? []).includes("Nightlife"),
+          freeText: [tripRequest.specialInterests, tripRequest.uniqueTrip].filter(Boolean).join(" "),
+          startDate: tripRequest.startDate ?? null,
+          endDate: tripRequest.endDate ?? null,
+          today: new Date().toISOString().slice(0, 10),
+        }),
+        fetchTouristFirstPage(collectBase),
+      ]);
       shapeNotes = shapeResult.usedFallback ? shapeResult.notes : null;
 
       const built = await collectPlaces({
-        request: tripRequest,
-        destination,
+        ...collectBase,
         shape: shapeResult.shape,
-        nightlifeAllowed: targets.lateNight.allowed && nightlifeRequested(tripRequest),
-        ageRule: targets.ageRule,
+        prefetched: firstPage,
       });
 
       plannedDays = built.days;
@@ -172,6 +179,7 @@ export async function POST(request: Request) {
     }
 
     const hasRealPlaces = plannedDays.some((day) => day.places.length > 0);
+    const googleAttempted = requestsUsed > 0;
     const googleBlock = hasRealPlaces
       ? {
           requirement:
@@ -181,9 +189,18 @@ export async function POST(request: Request) {
         }
       : null;
 
+    const noInventedPlacesRule =
+      googleAttempted && !googleBlock
+        ? `
+NO REAL PLACES ARE AVAILABLE: Google Places returned nothing usable for this trip. Do not invent
+any tourist attraction, museum, fort, palace, viewpoint or business name. Use only a clearly
+generic phrase such as "a local market in the old town" or "a nearby viewpoint", and mark it as a
+generic suggestion. Prefer meals, rest and neighbourhood walks over named sights.`
+        : "";
+
     const systemPrompt = googleBlock
       ? `${ITINERARY_PROMPT}\n${PLACE_BACKED_RULES}`
-      : ITINERARY_PROMPT;
+      : `${ITINERARY_PROMPT}${noInventedPlacesRule}`;
 
     const payload = {
       request: tripRequest,
@@ -246,7 +263,7 @@ export async function POST(request: Request) {
             schema: tripPlanContentSchema,
             systemPrompt: googleBlock
               ? `${REPAIR_PROMPT}\n${PLACE_BACKED_RULES}`
-              : REPAIR_PROMPT,
+              : `${REPAIR_PROMPT}${noInventedPlacesRule}`,
             payload: {
               tripTargets: targetText,
               gaps,

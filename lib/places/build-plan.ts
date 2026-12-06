@@ -35,6 +35,7 @@ export type CollectInput = {
   nightlifeAllowed: boolean;
   ageRule: "kids" | "seniors" | "adults";
   signal?: AbortSignal;
+  prefetched?: TouristOutcome;
 };
 
 function regionCodeFor(request: TripRequest, destination: DestinationChoice): string | undefined {
@@ -74,14 +75,50 @@ export function countPlaceSources(places: PlanPlace[]): { google_places: number;
   };
 }
 
-type TouristOutcome = {
+export type TouristOutcome = {
   pool: PlacePoolItem[];
   requestsUsed: number;
   nextPageToken: string | null;
   failed: boolean;
 };
 
-async function fetchTouristPool(input: CollectInput, want: number, maxRequests: number): Promise<TouristOutcome> {
+export type TouristQueryInput = {
+  request: TripRequest;
+  destination: DestinationChoice;
+  signal?: AbortSignal;
+};
+
+export async function fetchTouristFirstPage(input: TouristQueryInput): Promise<TouristOutcome> {
+  const config = placesConfig();
+  if (!config.apiKey) {
+    return { pool: [], requestsUsed: 0, nextPageToken: null, failed: true };
+  }
+  try {
+    const first = await searchText({
+      textQuery: touristQuery(input.destination),
+      regionCode: regionCodeFor(input.request, input.destination),
+      signal: input.signal,
+    });
+    const pool = cleanPlaces(first.places, {
+      want: planPlaceRequests(20, config.maxRequestsPerPlan).targetPoolSize,
+      minRating: config.minRating,
+      minReviews: config.minReviews,
+    }).places;
+    return { pool, requestsUsed: 1, nextPageToken: first.nextPageToken, failed: false };
+  } catch (error) {
+    if (error instanceof PlacesError) {
+      return { pool: [], requestsUsed: 0, nextPageToken: null, failed: true };
+    }
+    throw error;
+  }
+}
+
+async function fetchTouristPool(
+  input: CollectInput,
+  want: number,
+  maxRequests: number,
+  prefetched?: TouristOutcome,
+): Promise<TouristOutcome> {
   const config = placesConfig();
   if (!config.apiKey || want <= 0 || maxRequests <= 0) {
     return { pool: [], requestsUsed: 0, nextPageToken: null, failed: true };
@@ -93,17 +130,21 @@ async function fetchTouristPool(input: CollectInput, want: number, maxRequests: 
   let requestsUsed = 0;
 
   try {
-    const first = await searchText({
-      textQuery: query,
-      regionCode,
-      signal: input.signal,
-    });
-    requestsUsed += 1;
-    let pool = cleanPlaces(first.places, {
-      want: plan.targetPoolSize,
-      minRating: config.minRating,
-      minReviews: config.minReviews,
-    }).places;
+    const first = prefetched
+      ? { places: prefetched.pool, nextPageToken: prefetched.nextPageToken }
+      : await searchText({
+          textQuery: query,
+          regionCode,
+          signal: input.signal,
+        });
+    requestsUsed = prefetched ? prefetched.requestsUsed : 1;
+    let pool = prefetched
+      ? prefetched.pool
+      : cleanPlaces(first.places, {
+          want: plan.targetPoolSize,
+          minRating: config.minRating,
+          minReviews: config.minReviews,
+        }).places;
 
     if (pool.length < want && first.nextPageToken && requestsUsed < plan.maxRequests) {
       const second = await searchText({
@@ -155,7 +196,12 @@ export async function collectPlaces(input: CollectInput): Promise<BuiltPlaceDays
   const assumptions: string[] = [];
   const want = input.shape.days.reduce((sum, day) => sum + day.touristPlaces, 0);
 
-  const tourist = await fetchTouristPool(input, want, config.maxRequestsPerPlan);
+  const tourist = await fetchTouristPool(
+    input,
+    want,
+    config.maxRequestsPerPlan,
+    input.prefetched,
+  );
   let requestsUsed = tourist.requestsUsed;
   const pool = tourist.pool;
 
