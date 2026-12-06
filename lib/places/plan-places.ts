@@ -100,6 +100,10 @@ export function applyKnownPlaceMetadata(
         place: match.name,
         placeId: match.place?.placeId,
         generic: match.generic,
+        rank: match.place?.rank ?? null,
+        reviewsCount: match.place?.reviewsCount ?? null,
+        rating: match.place?.rating ?? null,
+        source: match.place ? "google_places" : undefined,
         lat: null,
         lng: null,
       };

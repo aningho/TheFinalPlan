@@ -266,6 +266,18 @@ describe("/api/plan with Google Places", () => {
     const googleCalls = fetchMock.mock.calls.length - callsBeforeReuse;
     expect(googleCalls).toBe(0);
     expect(secondBody.plan.placesRequestsUsed).toBe(0);
+
+    const reusedStops = secondBody.plan.days.flatMap(
+      (day: { items: { type: string; place: string }[] }) =>
+        day.items.filter((item) => item.type === "attraction"),
+    );
+    expect(new Set(reusedStops.map((stop: { place: string }) => stop.place)).size).toBe(
+      reusedStops.length,
+    );
+    expect(reusedStops.every((stop: { place: string }) => stop.place.length > 0)).toBe(true);
+    expect(secondBody.plan.days[0].items.filter(
+      (item: { type: string }) => item.type === "attraction",
+    ).length).toBeLessThanOrEqual(4);
   });
 
   it("still produces a plan when the Google key is missing and notes the fallback", async () => {

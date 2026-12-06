@@ -21,6 +21,7 @@ import {
   placePayloadFor,
   publicBackups,
 } from "@/lib/places/plan-places";
+import { ARRIVAL_DEPARTURE_CAPACITY, capacityForDay } from "@/lib/places/request-plan";
 import { generateTripShape } from "@/lib/places/shape";
 import type { PlannedDay, PlacePoolItem, TripShape } from "@/lib/places/types";
 import { tripPlanContentSchema, tripPlanSchema, type TripPlan } from "@/lib/schemas/plan";
@@ -119,11 +120,11 @@ export async function POST(request: Request) {
         types: [],
         primaryType: null,
       }));
-      const fullDays = reuseShape.days.filter((day) => day.availability === "full").length;
-      const edgeDays = reuseShape.days.length - fullDays;
-      const edgeQuota = Math.min(2, Math.max(0, Math.floor(pool.length / Math.max(1, reuseShape.days.length)) - 1));
-      const budgetForFull = Math.max(0, pool.length - edgeDays * edgeQuota);
-      const fullQuota = fullDays > 0 ? Math.ceil(budgetForFull / fullDays) : 0;
+      const capacity = capacityForDay({ availability: "full" }, targets.pace);
+      const edgeCapacity = ARRIVAL_DEPARTURE_CAPACITY;
+      const perDay = Math.max(1, targets.days > 0 ? Math.floor(pool.length / targets.days) : 1);
+      const fullQuota = Math.max(1, Math.min(capacity, perDay));
+      const edgeQuota = Math.max(1, Math.min(edgeCapacity, Math.min(2, perDay)));
       for (const day of reuseShape.days) {
         day.touristPlaces = day.availability === "full" ? fullQuota : edgeQuota;
       }
@@ -280,7 +281,14 @@ generic suggestion. Prefer meals, rest and neighbourhood walks over named sights
     });
 
     const base = normalizePlanContent(repaired.content);
-    const filledDays = base.days.map((day) => {
+    const repairedChecked = googleBlock
+      ? enforcePlaceStopRules(base, plannedDays, targets.ageRule, { strictDay: !reusable })
+      : { content: base, problems: [] as string[] };
+    if (repairedChecked.problems.length && process.env.NODE_ENV !== "production") {
+      console.warn(`[places] repaired plan problems: ${repairedChecked.problems.join(" | ")}`);
+    }
+
+    const filledDays = repairedChecked.content.days.map((day) => {
       const planned = plannedDays.find((candidate) => candidate.day === day.day);
       if (!planned) return day;
       const stops = allowedStopsForDay(planned);
@@ -288,10 +296,10 @@ generic suggestion. Prefer meals, rest and neighbourhood walks over named sights
       return fillDayFromPlan(withMetadata, planned);
     });
     const finalContent = normalizePlanContent({
-      ...base,
+      ...repairedChecked.content,
       days: filledDays,
       map: { center: null, pins: [] },
-      safety: { ...base.safety, sources: base.sources },
+      safety: { ...repairedChecked.content.safety, sources: base.sources },
     });
 
     const usedPlaces = collectPlanPlaces(finalContent);

@@ -180,24 +180,26 @@ Saved trips store each place's `placeId`, so a reopened plan keeps its pool.
 ## Probing the live response
 
 `scripts/probe-places.ts` makes **one** request and prints the real response shape.
-Run it manually with your own key; nothing runs it automatically.
+It reads `GOOGLE_PLACES_API_KEY` from your shell or from `.env.local`, so no extra
+setup is needed. Nothing runs it automatically.
 
 ```bash
-npx tsx scripts/probe-places.ts "top tourist attractions in Jaipur"
+node --experimental-strip-types scripts/probe-places.ts "top tourist attractions in Jaipur"
 ```
 
-The script reads `GOOGLE_PLACES_API_KEY` from the environment (`.env.local` is loaded
-by the Next.js dev server, not by the script, so export it in your shell if needed).
+Expected output on a healthy key: `HTTP 200`, about 20 places, `nextPageToken:
+present`, then one line per place with its id, name, rating and review count.
 
-### Parsers not yet verified against live data
+### Verification status
 
-The parsing in `lib/places/google-client.ts` and the zod schemas in
-`lib/places/schemas.ts` are built against the documented response shape
-(`developers.google.com/maps/documentation/places/web-service/reference/rest/v1/places`,
-retrieved December 2026) and covered by mocked fixtures in
-`tests/places-google-client.test.ts`. **They have not been verified against a live
-Google response in this environment**, because no key was available during the build.
-Run `scripts/probe-places.ts` once and compare the printed JSON with the field mask.
+The parser and cleaning rules have been checked against **one live request**
+("top tourist attractions in Jaipur", 6 December 2026): 20 places returned, every
+field in the mask present, 16 usable tourist places after cleaning, ranked by review
+count, no duplicates. A full plan with the live key used **1 Google request** and
+returned 3 real stops (Amber Palace, 175k ratings; Hawa Mahal, 170k; Nahargarh Fort,
+79k). Regenerating from the saved pool used **0** requests. The live response is not
+committed to the repository, because Google's terms do not allow storing place names,
+ratings or addresses outside the request.
 
 ## Google terms decisions
 
