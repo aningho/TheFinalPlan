@@ -9,7 +9,7 @@ import {
   searchText,
   sortByVisits,
 } from "@/lib/places/google-client";
-import { resetPlacesUsage } from "@/lib/places/usage";
+import { clearProviderExhausted, resetPlacesUsage } from "@/lib/places/usage";
 
 function jsonResponse(payload: unknown, status = 200): Response {
   return {
@@ -58,6 +58,7 @@ describe("Google Places client", () => {
     vi.stubEnv("GOOGLE_PLACES_API_KEY", "test-places-key");
     vi.stubEnv("PLACES_DAILY_LIMIT", "30");
     resetPlacesUsage();
+    clearProviderExhausted();
     resetPlacesCoalescing();
   });
 
@@ -65,6 +66,7 @@ describe("Google Places client", () => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     resetPlacesUsage();
+    clearProviderExhausted();
     resetPlacesCoalescing();
   });
 
