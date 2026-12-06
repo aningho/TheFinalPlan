@@ -31,6 +31,8 @@ export type TripShape = {
 };
 
 export type PlacePoolItem = PlanPlace & {
+  types: string[];
+  primaryType: string | null;
   location?: LocationPoint;
   openingHours?: string[];
 };
