@@ -307,10 +307,10 @@ export function pickMallOrMarket(
     pool.find(
       (place) =>
         !usedIds.has(place.placeId) &&
-        ([place.primaryType, ...place.types].some(
-          (type) => typeof type === "string" && isMallType(type),
-        ) ||
-          isNightMarketName(place.name)),
+        (isNightMarketName(place.name) ||
+          [place.primaryType, ...place.types].some(
+            (type) => typeof type === "string" && isMallType(type),
+          )),
     ) ?? null
   );
 }

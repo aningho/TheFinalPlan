@@ -247,13 +247,65 @@ describe("open, 2-day trips", () => {
     expect(clamped.days.map((day) => day.touristPlaces)).toEqual([2, 2]);
   });
 
-  it("treats a one-day trip as one full day", () => {
+  it("treats a one-day trip as one full day and fills its capacity", () => {
     const clamped = clampTripShape(
       shapeOf([{ day: 1, availability: "arrival", touristPlaces: 3, extras: [] }]),
       request({ days: 1 }),
     );
     expect(clamped.days[0].availability).toBe("full");
-    expect(clamped.days[0].touristPlaces).toBe(3);
+    expect(clamped.days[0].touristPlaces).toBe(4);
+  });
+
+  it("tops up an under-filled full day to the pace capacity", () => {
+    const clamped = clampTripShape(
+      shapeOf([
+        { day: 1, availability: "arrival", touristPlaces: 2, extras: [] },
+        { day: 2, availability: "full", touristPlaces: 1, extras: [] },
+        { day: 3, availability: "departure", touristPlaces: 2, extras: [] },
+      ]),
+      request({ days: 3 }),
+    );
+    expect(clamped.days.map((day) => day.touristPlaces)).toEqual([2, 4, 2]);
+  });
+
+  it("leaves room for a day's extras when topping up", () => {
+    const clamped = clampTripShape(
+      shapeOf([
+        {
+          day: 1,
+          availability: "arrival",
+          touristPlaces: 1,
+          extras: [],
+        },
+        {
+          day: 2,
+          availability: "full",
+          touristPlaces: 1,
+          extras: [{ kind: "mall", reason: "shopping" }],
+        },
+        { day: 3, availability: "departure", touristPlaces: 1, extras: [] },
+      ]),
+      request({ days: 3, interests: ["Shopping"] }),
+    );
+    expect(clamped.days[1].touristPlaces).toBe(3);
+    expect(clamped.days[1].extras).toHaveLength(1);
+  });
+
+  it("drops a mall extra when the traveller has no shopping signal", () => {
+    const clamped = clampTripShape(
+      shapeOf([
+        { day: 1, availability: "arrival", touristPlaces: 1, extras: [] },
+        {
+          day: 2,
+          availability: "full",
+          touristPlaces: 3,
+          extras: [{ kind: "mall", reason: "shopping" }],
+        },
+        { day: 3, availability: "departure", touristPlaces: 1, extras: [] },
+      ]),
+      request({ days: 3, interests: ["History"] }),
+    );
+    expect(clamped.days[1].extras).toEqual([]);
   });
 });
 

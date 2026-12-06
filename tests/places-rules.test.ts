@@ -256,4 +256,34 @@ describe("extras resolution", () => {
     expect(extra.kind).toBe("family_night");
     expect(extra.place).toBeNull();
   });
+
+  it("does not request Google for a sunrise or sunset that falls back to generic", () => {
+    const resolution = resolveExtras({
+      days: [
+        {
+          day: 1,
+          extras: [
+            { kind: "sunset", reason: "" },
+            { kind: "sunrise", reason: "" },
+          ],
+        },
+      ],
+      pool: [poolPlace("hill", "Nahargarh Fort", ["castle"])],
+      easyAccessOnly: false,
+      nightlifeAllowed: false,
+      allowExtraRequest: true,
+    });
+    expect(resolution.missingKinds).toEqual([]);
+  });
+
+  it("does request Google for a market that has no real name", () => {
+    const resolution = resolveExtras({
+      days: [{ day: 1, extras: [{ kind: "market", reason: "" }] }],
+      pool: [poolPlace("hill", "Nahargarh Fort", ["castle"])],
+      easyAccessOnly: false,
+      nightlifeAllowed: false,
+      allowExtraRequest: true,
+    });
+    expect(resolution.missingKinds).toEqual(["market"]);
+  });
 });

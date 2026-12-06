@@ -107,6 +107,11 @@ function dedupeExtras(extras: DayExtra[]): DayExtra[] {
   });
 }
 
+function wantsShopping(input: ShapeRequest): boolean {
+  if (input.interests.includes("Shopping")) return true;
+  return /\b(shopping|shop|market|bazaar|bazar|souvenir|handicraft|mall)\b/i.test(input.freeText);
+}
+
 export function clampTripShape(shape: TripShape, input: ShapeRequest): TripShape {
   const targets = getTripTargets({
     days: input.days,
@@ -161,7 +166,7 @@ export function clampTripShape(shape: TripShape, input: ShapeRequest): TripShape
         return sunsetCount < sunsetLimit;
       }
       if (extra.kind === "mall" || extra.kind === "market") {
-        return true;
+        return wantsShopping(input);
       }
       return false;
     });
@@ -194,6 +199,11 @@ export function clampTripShape(shape: TripShape, input: ShapeRequest): TripShape
     }
 
     if (touristPlaces < 1) touristPlaces = capacity - extras.length >= 1 ? 1 : 0;
+
+    if (availability === "full") {
+      const fillTarget = Math.max(1, capacity - extras.length);
+      if (touristPlaces < fillTarget) touristPlaces = fillTarget;
+    }
 
     for (const extra of extras) {
       if (extra.kind === "nightlife") nightlifeCount += 1;

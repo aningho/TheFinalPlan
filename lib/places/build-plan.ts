@@ -225,6 +225,7 @@ export async function collectPlaces(input: CollectInput): Promise<BuiltPlaceDays
         const extrasResult = await searchText({
           textQuery: query,
           signal: input.signal,
+          kind: "extras",
         });
         requestsUsed += 1;
         resolvedExtras = fillExtrasFromResults(

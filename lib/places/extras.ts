@@ -67,10 +67,15 @@ export function resolveExtras(input: {
   const usedIds = new Set<string>();
   const missingKinds = new Set<ExtraKind>();
 
-  function take(kind: ExtraKind, reason: string, finder: () => PlacePoolItem | null): ResolvedExtra {
+  function take(
+    kind: ExtraKind,
+    reason: string,
+    finder: () => PlacePoolItem | null,
+    needsRealName = true,
+  ): ResolvedExtra {
     const place = finder();
     if (!place) {
-      missingKinds.add(kind);
+      if (needsRealName) missingKinds.add(kind);
       return genericExtra(kind, reason);
     }
     usedIds.add(place.placeId);
@@ -83,8 +88,11 @@ export function resolveExtras(input: {
       if (extra.kind === "sunrise" || extra.kind === "sunset") {
         const sunKind: "sunrise" | "sunset" = extra.kind;
         list.push(
-          take(extra.kind, extra.reason, () =>
-            pickSunriseSunsetPlace(input.pool, usedIds, sunKind, input.easyAccessOnly),
+          take(
+            extra.kind,
+            extra.reason,
+            () => pickSunriseSunsetPlace(input.pool, usedIds, sunKind, input.easyAccessOnly),
+            false,
           ),
         );
         continue;
@@ -141,7 +149,7 @@ export function extrasQueryFor(
   return null;
 }
 
-export function classifyExtraResult(place: PlacePoolItem): ExtraKind | null {
+export function classifyExtraResult(place: PlacePoolItem): ExtraKind {
   const types = [place.primaryType, ...place.types].filter(
     (type): type is string => typeof type === "string",
   );
@@ -149,6 +157,18 @@ export function classifyExtraResult(place: PlacePoolItem): ExtraKind | null {
   if (types.some(isMallType)) return "mall";
   if (isNightMarketName(place.name)) return "night_market";
   return "family_night";
+}
+
+function matchesExtraKind(place: PlacePoolItem, kind: ExtraKind): boolean {
+  if (kind === "nightlife") return classifyExtraResult(place) === "nightlife";
+  if (kind === "mall" || kind === "market") {
+    const types = [place.primaryType, ...place.types].filter(
+      (type): type is string => typeof type === "string",
+    );
+    return types.some(isMallType) || isNightMarketName(place.name);
+  }
+  if (kind === "night_market") return isNightMarketName(place.name);
+  return classifyExtraResult(place) === "family_night";
 }
 
 export function fillExtrasFromResults(
@@ -164,14 +184,8 @@ export function fillExtrasFromResults(
       day,
       extras.map((extra) => {
         if (!extra.generic || !kinds.includes(extra.kind)) return extra;
-        const wanted =
-          extra.kind === "nightlife"
-            ? "nightlife"
-            : extra.kind === "mall" || extra.kind === "market"
-              ? "mall"
-              : "family_night";
         const match = results.find(
-          (place) => !used.has(place.placeId) && classifyExtraResult(place) === wanted,
+          (place) => !used.has(place.placeId) && matchesExtraKind(place, extra.kind),
         );
         if (!match) return extra;
         used.add(match.placeId);
