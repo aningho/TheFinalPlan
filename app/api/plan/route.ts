@@ -22,7 +22,7 @@ import {
   publicBackups,
 } from "@/lib/places/plan-places";
 import { generateTripShape } from "@/lib/places/shape";
-import type { PlannedDay, PlacePoolItem } from "@/lib/places/types";
+import type { PlannedDay, PlacePoolItem, TripShape } from "@/lib/places/types";
 import { tripPlanContentSchema, tripPlanSchema, type TripPlan } from "@/lib/schemas/plan";
 import { planRequestSchema } from "@/lib/schemas/tripRequest";
 
@@ -92,7 +92,46 @@ export async function POST(request: Request) {
     let fallback: "none" | "partial" | "full" = "none";
     let shapeNotes: string | null = null;
 
-    if (destination) {
+    const reusePool = parsed.data.reusePlan?.placePool ?? [];
+    const reusable = destination && reusePool.length >= targets.days;
+
+    if (destination && reusable) {
+      const reuseShape: TripShape = {
+        days: Array.from({ length: targets.days }, (_, index) => {
+          const day = index + 1;
+          const availability =
+            targets.days > 1 && day === 1
+              ? "arrival"
+              : targets.days > 1 && day === targets.days
+                ? "departure"
+                : "full";
+          return {
+            day,
+            availability,
+            touristPlaces: 0,
+            extras: [],
+          };
+        }),
+        notes: "Reused the places already saved with this plan.",
+      };
+      const pool: PlacePoolItem[] = reusePool.map((place) => ({
+        ...place,
+        types: [],
+        primaryType: null,
+      }));
+      const fullDays = reuseShape.days.filter((day) => day.availability === "full").length;
+      const edgeDays = reuseShape.days.length - fullDays;
+      const edgeQuota = Math.min(2, Math.max(0, Math.floor(pool.length / Math.max(1, reuseShape.days.length)) - 1));
+      const budgetForFull = Math.max(0, pool.length - edgeDays * edgeQuota);
+      const fullQuota = fullDays > 0 ? Math.ceil(budgetForFull / fullDays) : 0;
+      for (const day of reuseShape.days) {
+        day.touristPlaces = day.availability === "full" ? fullQuota : edgeQuota;
+      }
+      const planned = buildPlannedDays(reuseShape, pool, new Map());
+      plannedDays = planned.days;
+      backups = planned.backups;
+      fallback = "none";
+    } else if (destination) {
       const shapeResult = await generateTripShape({
         destination: destination.name,
         days: targets.days,
@@ -180,7 +219,9 @@ export async function POST(request: Request) {
     });
 
     const checked = googleBlock
-      ? enforcePlaceStopRules(normalized, plannedDays, targets.ageRule)
+      ? enforcePlaceStopRules(normalized, plannedDays, targets.ageRule, {
+          strictDay: !reusable,
+        })
       : { content: normalized, problems: [] as string[] };
     if (checked.problems.length && process.env.NODE_ENV !== "production") {
       console.warn(`[places] itinerary problems: ${checked.problems.join(" | ")}`);

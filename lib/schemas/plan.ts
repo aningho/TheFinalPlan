@@ -67,6 +67,10 @@ export const itineraryItemSchema = z.object({
   alternatives: z.array(alternativeSchema),
   placeId: z.string().optional(),
   generic: z.boolean().optional(),
+  rank: z.number().int().nullable().optional(),
+  reviewsCount: z.number().int().nullable().optional(),
+  rating: z.number().nullable().optional(),
+  source: placeSourceSchema.optional(),
 });
 
 export const dayPlanSchema = z.object({

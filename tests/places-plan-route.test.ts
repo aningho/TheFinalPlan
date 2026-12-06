@@ -211,4 +211,27 @@ describe("/api/plan with Google Places", () => {
     expect(body.plan.placeSources.google_places).toBe(touristStops.length);
     expect(body.plan.placeSources.ai).toBe(0);
   });
+
+  it("makes zero Google requests when regenerating from a saved pool", async () => {
+    const first = await POST(routeRequest());
+    const firstBody = await first.json();
+    const fetchMock = global.fetch as unknown as ReturnType<typeof vi.fn>;
+    const callsBeforeReuse = fetchMock.mock.calls.length;
+
+    const reuseRequest = new Request("http://localhost/api/plan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        request: { to: "Jaipur", days: 3, people: 2, pace: "Balanced" },
+        destination: { name: "Jaipur", region: "Rajasthan", country: "India" },
+        reusePlan: { placePool: firstBody.plan.placePool },
+      }),
+    });
+    const second = await POST(reuseRequest);
+    expect(second.status).toBe(200);
+    const secondBody = await second.json();
+    const googleCalls = fetchMock.mock.calls.length - callsBeforeReuse;
+    expect(googleCalls).toBe(0);
+    expect(secondBody.plan.placesRequestsUsed).toBe(0);
+  });
 });
