@@ -229,6 +229,7 @@ function toPoolItem(raw: GooglePlace): PlacePoolItem {
     generic: false,
     types: raw.types ?? [],
     primaryType: raw.primaryType ?? null,
+    businessStatus: raw.businessStatus ?? null,
     location: location ?? undefined,
     openingHours: openingHours?.length ? openingHours : undefined,
   };
