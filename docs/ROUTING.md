@@ -302,3 +302,52 @@ stored matrix: no new OSRM call.
 - The live OSRM demo server was **not** called during development or in tests. Every client
   test mocks `fetch`. The owner should run one real plan and check the `[routing]` log line
   before relying on live values.
+
+## Benchmark
+
+`scripts/bench-routing.ts` builds random synthetic matrices and times the optimiser on a normal
+laptop (`npx tsx scripts/bench-routing.ts`, nothing runs it automatically):
+
+```
+n= 8 days=2  optimiser=   3.6 ms  stops= 8  travelTotal= 115 min
+n= 8 days=4  optimiser=   1.0 ms  stops= 8  travelTotal=  51 min
+n= 8 days=6  optimiser=   0.7 ms  stops= 8  travelTotal=  22 min
+n=16 days=2  optimiser=  17.0 ms  stops=10  travelTotal= 124 min
+n=16 days=4  optimiser=   3.5 ms  stops=16  travelTotal= 168 min
+n=16 days=6  optimiser=   3.2 ms  stops=16  travelTotal= 118 min
+n=24 days=2  optimiser= 151.5 ms  stops= 9  travelTotal= 123 min
+n=24 days=4  optimiser=  30.9 ms  stops=19  travelTotal= 209 min
+n=24 days=6  optimiser=  18.3 ms  stops=24  travelTotal= 222 min
+```
+
+Worst case 152 ms, well inside the 250 ms target. In the plan route the optimiser normally
+runs much shorter: the test suite shows `optMs` of 0–3 ms for 8-place trips.
+
+## Swap-with-backup limitation
+
+Backups come from the public `placePool`, which has no coordinates (they are stripped on the
+server). Swapping one in therefore cannot use the stored matrix:
+
+- **No API call is made.** The app does not know the new place's coordinates, so it cannot ask
+  OSRM about it.
+- The travel blocks around the swapped stop are rebuilt as `source: "estimate"` from the
+  model's rough `travelTimeToNext` text, or hidden when there is none.
+- The rest of the day keeps its routed blocks, and the day is re-timed.
+
+Removing a place, reordering within a day and moving a place to another day all keep their
+coordinates in the server pool for that request, so they recompute from the stored matrix with
+**zero** network calls.
+
+## Things that could not be verified
+
+- **Live OSRM responses.** No request was made to `router.project-osrm.org` during this work.
+  The parser follows the documented response exactly and is covered by mocked tests.
+- **Live Gemini behaviour with the ordered-stop prompt.** The prompt, order restoration,
+  travel-minute overwrite and re-timing are all enforced in code after the call, so a model
+  that ignores the order cannot break the plan; the live wording itself was not exercised.
+- **Opening-hours prose.** Google returns `weekdayDescriptions` as human text such as
+  "Monday: 9:00 AM – 5:00 PM". Only the ranges the parser reads are used; anything else is
+  treated as unknown, and hours are always a soft rule.
+- **OSRM demo limits.** The public server's own per-IP and per-second limits were not
+  measured; the client already serialises to one request per second and never retries a 429.
+
