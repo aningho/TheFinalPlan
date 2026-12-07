@@ -13,6 +13,7 @@ export type SelectablePlace = {
   businessStatus?: string | null;
   location?: LatLng;
   pin?: "first" | "last";
+  lockedDay?: number;
   extraKind?: string;
   visitMinutes?: number;
   opensAt?: number | null;
@@ -163,6 +164,7 @@ export function toRoutingPlace(place: SelectablePlace, score: number, visitMinut
     score,
     visitMinutes,
     pin: place.pin,
+    lockedDay: place.lockedDay,
     opensAt: place.opensAt ?? null,
     closesAt: place.closesAt ?? null,
     extraKind: place.extraKind,

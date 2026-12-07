@@ -151,6 +151,11 @@ export function matrixCell(matrix: TravelMatrix, from: number, to: number): numb
   return matrix.t[from * matrix.size + to];
 }
 
+export function planMatrixFrom(stored: StoredMatrix, source: RoutingSource, timeFactor: number): TravelMatrix | null {
+  if (!stored.ids.length) return null;
+  return matrixFromStored({ stored, source, timeFactor });
+}
+
 export function symmetricCell(matrix: TravelMatrix, from: number, to: number): number {
   return matrix.s[from * matrix.size + to];
 }

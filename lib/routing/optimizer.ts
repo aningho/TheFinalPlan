@@ -82,9 +82,20 @@ function seededGroups(input: {
     .map((day) => day.index);
   if (!openDays.length) return groups;
 
-  const byScore = Array.from({ length: count }, (_, index) => index).sort(
-    (a, b) => places[b].score - places[a].score,
-  );
+  const byScore = Array.from({ length: count }, (_, index) => index)
+    .filter((index) => !places[index].lockedDay && !places[index].pin)
+    .sort((a, b) => places[b].score - places[a].score);
+
+  if (!byScore.length) {
+    const lockedOnly = Array.from({ length: count }, (_, index) => index).filter(
+      (index) => places[index].lockedDay !== undefined && places[index].lockedDay !== null,
+    );
+    for (const index of lockedOnly) {
+      const target = places[index].lockedDay as number;
+      if (target >= 0 && target < groups.length) groups[target].push(index);
+    }
+    return groups;
+  }
 
   const seedPoolSize = Math.min(count, Math.max(openDays.length, openDays.length * 2));
   const seedPool = byScore.slice(0, seedPoolSize);
@@ -126,6 +137,20 @@ function seededGroups(input: {
     }
   }
 
+  const lockedIndexes = Array.from({ length: count }, (_, index) => index).filter(
+    (index) =>
+      places[index].lockedDay !== undefined &&
+      places[index].lockedDay !== null &&
+      !assigned.has(index),
+  );
+
+  for (const index of lockedIndexes) {
+    const target = places[index].lockedDay as number;
+    if (target < 0 || target >= groups.length) continue;
+    groups[target].push(index);
+    assigned.add(index);
+  }
+
   let remaining = Array.from({ length: count }, (_, index) => index).filter(
     (index) => !assigned.has(index),
   );
@@ -138,7 +163,7 @@ function seededGroups(input: {
 
     for (const place of remaining) {
       for (let dayIndex = 0; dayIndex < groups.length; dayIndex += 1) {
-        if (groups[dayIndex].length >= days[dayIndex].quota) continue;
+        if (quotaUsed(groups[dayIndex], places) >= days[dayIndex].quota) continue;
         const cost = averageDistanceTo(matrix, place, groups[dayIndex]);
         const comparable = Number.isFinite(cost) ? cost : 0;
         if (
@@ -167,6 +192,10 @@ function seededGroups(input: {
   return groups;
 }
 
+function quotaUsed(group: number[], places: RoutingPlace[]): number {
+  return group.filter((index) => places[index].lockedDay === undefined).length;
+}
+
 function cheapestDayFor(
   place: number,
   groups: number[][],
@@ -178,7 +207,7 @@ function cheapestDayFor(
   let bestCost = Number.POSITIVE_INFINITY;
   let bestScore = -1;
   for (let dayIndex = 0; dayIndex < groups.length; dayIndex += 1) {
-    if (groups[dayIndex].length >= days[dayIndex].quota) continue;
+    if (quotaUsed(groups[dayIndex], places) >= days[dayIndex].quota) continue;
     const cost = averageDistanceTo(matrix, place, groups[dayIndex]);
     const comparable = Number.isFinite(cost) ? cost : 0;
     if (comparable < bestCost || (comparable === bestCost && places[place].score > bestScore)) {
@@ -216,6 +245,10 @@ function makeEvaluator(input: {
   };
 }
 
+function movesFreely(place: RoutingPlace): boolean {
+  return !place.pin && place.lockedDay === undefined;
+}
+
 function visitMinutesOf(places: RoutingPlace[], stopIndexes: number[]): number {
   return stopIndexes.reduce((sum, index) => sum + places[index].visitMinutes, 0);
 }
@@ -234,7 +267,7 @@ function objective(
     total += day.routeMinutes;
     total += PRIORITY_PENALTY * dayOverflow(day);
     for (const index of day.stopIndexes) {
-      total += priorityWeight * (1 - places[index].score) * day.dayIndex;
+      total += priorityWeight * places[index].score * day.dayIndex;
     }
   }
   return total;
@@ -285,9 +318,9 @@ function localSearch(input: {
       for (let b = a + 1; b < working.length; b += 1) {
         const dayB = working[b];
         for (const indexA of dayA.stopIndexes) {
-          if (places[indexA].pin) continue;
+          if (!movesFreely(places[indexA])) continue;
           for (const indexB of dayB.stopIndexes) {
-            if (places[indexB].pin) continue;
+            if (!movesFreely(places[indexB])) continue;
             if (Date.now() >= input.deadline) break outer;
 
             const previousA = [...dayA.stopIndexes];
@@ -499,7 +532,7 @@ export function optimiseRoutes(input: {
     ) {
       guard += 1;
       const removable = day.stopIndexes
-        .filter((index) => !places[index].pin && places[index].score < maxScore)
+        .filter((index) => movesFreely(places[index]) && places[index].score < maxScore)
         .sort((a, b) => places[a].score - places[b].score);
       if (!removable.length) break;
       const victim = removable[0];
@@ -596,9 +629,12 @@ function reorderFullDays(
   inputDays: OptimiseDayInput[],
   places: RoutingPlace[],
 ): OptimisedDay[] {
-  const scoreOf = new Map(places.map((place) => [place.id, place.score]));
+  const byId = new Map(places.map((place) => [place.id, place]));
+  const scoreOf = (id: string) => byId.get(id)?.score ?? 0;
   const priorityOf = (day: OptimisedDay) =>
-    day.stops.reduce((sum, stop) => sum + (scoreOf.get(stop.id) ?? 0), 0);
+    day.stops.reduce((sum, stop) => sum + scoreOf(stop.id), 0);
+  const hasLockedStop = (day: OptimisedDay) =>
+    day.stops.some((stop) => byId.get(stop.id)?.lockedDay !== undefined);
 
   const slots = inputDays.map((day, position) => ({
     day: days[position],
@@ -611,6 +647,7 @@ function reorderFullDays(
   const groups = new Map<string, typeof slots>();
   for (const entry of slots) {
     if (entry.availability !== "full") continue;
+    if (hasLockedStop(entry.day)) continue;
     const key = String(entry.quota);
     groups.set(key, [...(groups.get(key) ?? []), entry]);
   }

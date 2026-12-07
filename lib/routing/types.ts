@@ -12,6 +12,7 @@ export type RoutingPlace = {
   score: number;
   visitMinutes: number;
   pin?: PlacePin;
+  lockedDay?: number;
   opensAt?: number | null;
   closesAt?: number | null;
   extraKind?: string;
