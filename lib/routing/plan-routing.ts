@@ -34,6 +34,7 @@ export type PlanRoutingResult = {
   days: OptimisedDay[];
   placements: Map<string, number>;
   dropped: RoutingPlace[];
+  unused: string[];
   matrix: TravelMatrix | null;
   reasons: string[];
   osrmStatus: "ok" | "cached" | "coalesced" | "skip" | "error" | "rate_limited";
@@ -124,7 +125,8 @@ export async function buildPlanRouting(input: BuildPlanRoutingInput): Promise<Pl
       routing: null,
       days: [],
       placements: new Map(),
-      dropped: places,
+      dropped: [],
+      unused: input.pool.map((item) => item.placeId),
       matrix: null,
       reasons,
       osrmStatus: "skip",
@@ -194,6 +196,7 @@ export async function buildPlanRouting(input: BuildPlanRoutingInput): Promise<Pl
     days: optimised.days,
     placements,
     dropped: optimised.dropped,
+    unused: selection.backups.map((place) => place.placeId),
     matrix,
     reasons,
     osrmStatus: outcome.reason,

@@ -6,6 +6,7 @@ import {
   itemStartMinutes,
   minutesToClock,
   makeTravelItem,
+  parseEstimateMinutes,
   retimeItems,
   sumTravel,
 } from "@/lib/routing/timeline";
@@ -121,7 +122,24 @@ export function rebuildDayWithStoredMatrix(input: {
 
     const from = fromIndex(item.placeId);
     const to = fromIndex(next.placeId);
-    if (from < 0 || to < 0) continue;
+
+    if (from < 0 || to < 0) {
+      const estimate = parseEstimateMinutes(item.travelTimeToNext);
+      if (estimate === null || estimate === 0) continue;
+      const start = (itemStartMinutes(item) ?? 0) + itemDurationMinutes(item);
+      items.push(
+        makeTravelItem({
+          day: input.day.day,
+          fromId: item.placeId ?? item.id,
+          toId: next.placeId ?? next.id,
+          minutes: estimate,
+          source: "estimate",
+          startTime: minutesToClock(start),
+          endTime: minutesToClock(start + estimate),
+        }),
+      );
+      continue;
+    }
 
     const minutes = input.matrix.t[from * input.matrix.size + to];
     if (!Number.isFinite(minutes) || minutes <= 0) continue;

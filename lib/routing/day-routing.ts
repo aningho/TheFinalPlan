@@ -19,7 +19,7 @@ export type DayRoutingOutcome = {
   placements: Map<string, number>;
   matrix: PlanRoutingResult["matrix"];
   dropped: RoutingPlace[];
-  placementsById: Map<string, { lat: number; lng: number }>;
+  unusedIds: string[];
   coordById: Map<string, LatLng>;
   log: {
     n: number;
@@ -136,7 +136,7 @@ export async function applyDayRouting(input: {
     placements: result.placements,
     matrix: result.matrix,
     dropped: result.dropped,
-    placementsById: new Map(),
+    unusedIds: result.unused,
     coordById,
     log: {
       n: pool.length,

@@ -240,9 +240,33 @@ export async function POST(request: Request) {
 
     if (routingOutcome) {
       plannedDays = routingOutcome.days;
+
+      const placedIds = new Set(
+        plannedDays.flatMap((day) => [
+          ...day.places.map((place) => place.placeId),
+          ...day.extras.flatMap((extra) => (extra.place ? [extra.place.placeId] : [])),
+        ]),
+      );
+      const droppedIds = new Set(routingOutcome.dropped.map((place) => place.id));
+
+      const seenBackups = new Set<string>();
+      backups = backups
+        .filter((place) => {
+          if (placedIds.has(place.placeId) || seenBackups.has(place.placeId)) return false;
+          seenBackups.add(place.placeId);
+          return true;
+        })
+        .sort((a, b) => {
+          const aDropped = droppedIds.has(a.placeId) ? 0 : 1;
+          const bDropped = droppedIds.has(b.placeId) ? 0 : 1;
+          if (aDropped !== bDropped) return aDropped - bDropped;
+          return (a.rank ?? Number.MAX_SAFE_INTEGER) - (b.rank ?? Number.MAX_SAFE_INTEGER);
+        })
+        .slice(0, 12);
+
       const routingLog = routingOutcome.log;
       console.info(
-        `[routing] n=${routingLog.n} days=${routingLog.days} osrm=${routingLog.source === "skip" ? "skip" : routingLog.source} matrixMs=${routingLog.matrixMs} optMs=${routingLog.optMs} travelTotal=${routingLog.travelTotal} totalMs=${Date.now() - routingStartedAt}`,
+        `[routing] n=${routingLog.n} days=${routingLog.days} osrm=${routingLog.source} matrixMs=${routingLog.matrixMs} optMs=${routingLog.optMs} travelTotal=${routingLog.travelTotal} totalMs=${Date.now() - routingStartedAt}`,
       );
     }
 
