@@ -123,10 +123,34 @@ export async function applyDayRouting(input: {
 
   const travelTotal = result.days.reduce((sum, day) => sum + day.travelMinutes, 0);
 
+  const routedIds = new Set(result.placements.keys());
   const days = input.planned.map((plannedDay, index) => {
     const optimised = result.days.find((day) => day.dayIndex === index);
-    if (!optimised) return plannedDay;
-    return groupStopsIntoDay(plannedDay, optimised.stops.map((stop) => stop.id), placesById, extrasById);
+    const grouped = optimised
+      ? groupStopsIntoDay(plannedDay, optimised.stops.map((stop) => stop.id), placesById, extrasById)
+      : plannedDay;
+
+    const keptPlaces = new Set(grouped.places.map((place) => place.placeId));
+    const unroutedPlaces = plannedDay.places.filter(
+      (place) => !routedIds.has(place.placeId) && !keptPlaces.has(place.placeId),
+    );
+
+    const keptExtraIds = new Set(
+      grouped.extras
+        .map((extra) => extra.place?.placeId)
+        .filter((id): id is string => Boolean(id)),
+    );
+    const unroutedExtras = plannedDay.extras.filter((extra) => {
+      if (!extra.place) return true;
+      if (routedIds.has(extra.place.placeId)) return false;
+      return !keptExtraIds.has(extra.place.placeId);
+    });
+
+    return {
+      ...grouped,
+      places: [...grouped.places, ...unroutedPlaces],
+      extras: [...grouped.extras, ...unroutedExtras],
+    };
   });
 
   return {

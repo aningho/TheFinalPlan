@@ -151,6 +151,59 @@ describe("planned day routing", () => {
     expect(outcome.days.every((entry) => entry.places.length >= 1)).toBe(true);
   });
 
+  it("keeps a generic extra without coordinates on its day", async () => {
+    const fetchImpl = vi.fn().mockRejectedValue(new Error("offline"));
+    const planned = plannedDay(1, ["a", "b"]);
+    planned.extras = [
+      {
+        kind: "market",
+        reason: "An evening wander.",
+        name: "Browse a local market in the old town",
+        generic: true,
+        place: null,
+      },
+    ];
+
+    const outcome = await applyDayRouting({
+      planned: [planned],
+      shape: [{ day: 1, availability: "full", touristPlaces: 2, startMinutes: 510 }],
+      interests: [],
+      pace: "Balanced",
+      fetchImpl: fetchImpl as unknown as (url: string, init: RequestInit) => Promise<Response>,
+    });
+
+    expect(outcome.days[0].places).toHaveLength(2);
+    expect(outcome.days[0].extras).toHaveLength(1);
+    expect(outcome.days[0].extras[0].generic).toBe(true);
+  });
+
+  it("keeps a place without coordinates on its day", async () => {
+    const fetchImpl = vi.fn().mockRejectedValue(new Error("offline"));
+    const planned = plannedDay(1, ["a", "b"]);
+    planned.places.push({
+      placeId: "ai-fill",
+      name: "AI Suggested Stop",
+      rank: 9,
+      reviewsCount: null,
+      rating: null,
+      address: "",
+      source: "ai",
+      generic: false,
+      types: [],
+      primaryType: null,
+    });
+
+    const outcome = await applyDayRouting({
+      planned: [planned],
+      shape: [{ day: 1, availability: "full", touristPlaces: 2, startMinutes: 510 }],
+      interests: [],
+      pace: "Balanced",
+      fetchImpl: fetchImpl as unknown as (url: string, init: RequestInit) => Promise<Response>,
+    });
+
+    expect(outcome.days[0].places.map((place) => place.placeId)).toContain("ai-fill");
+  });
+
   it("keeps a real sunset extra on its own day as the last stop", async () => {
     const fetchImpl = vi.fn().mockRejectedValue(new Error("offline"));
     const planned = plannedDay(2, ["a", "b"]);
