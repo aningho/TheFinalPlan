@@ -1,5 +1,13 @@
 /*
- * Database helpers package entry point. Browser-safe client helpers and query
- * functions live here; the service-role factory is exported only from ./admin.
+ * Package entry: browser-safe config, cookie-based server client, query
+ * helpers and row mappers. The service-role factory lives in ./admin only.
  */
-export {};
+export { getSupabasePublicConfig, type SupabasePublicConfig } from "./config";
+export {
+  createServerSupabaseClient,
+  type CookieToSet,
+  type SupabaseCookieAdapter,
+} from "./server";
+export * from "./queries";
+export * from "./mappers";
+export type * from "./types";
