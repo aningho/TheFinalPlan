@@ -14,7 +14,6 @@ import {
   buildSampleSupplierLink,
   finalItineraryEmail,
   formatInr,
-  newRequestAdminEmail,
   paymentStatusSchema,
   priceChangedEmail,
   priceItinerary,
@@ -935,24 +934,4 @@ export async function sendFinalItineraryAction(
   });
   revalidatePath(`/requests/${requestId}`);
   return { ok: true, message: "Final itinerary email queued for the customer." };
-}
-
-/** New-request admin notification helper used by the user site? Not here. */
-export async function queueNewRequestAdminAlert(formData: FormData): Promise<ActionState> {
-  const ctx = await adminContext();
-  if (!ctx) return NOT_AUTHORIZED;
-  const requestId = text(formData, "requestId");
-  const request = await getBookingRequest(ctx.admin, requestId);
-  if (!request || !ctx.email) return { ok: false, message: "Request or admin email unavailable." };
-  const snapshot = bookingSnapshotSchema.safeParse(request.snapshot);
-  const content = newRequestAdminEmail({
-    brandName: BRAND.name,
-    requestId,
-    startDate: request.start_date,
-    totalInr: Number(request.total_inr),
-    destinationName: snapshot.success ? snapshot.data.destinationName : null,
-    adminUrl: appUrl(`/requests/${requestId}`),
-  });
-  await queueEmail(ctx.admin, { to: ctx.email, ...content });
-  return { ok: true, message: "Admin notification queued." };
 }
