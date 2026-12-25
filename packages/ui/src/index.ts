@@ -1,5 +1,8 @@
 /*
- * Public UI exports. Components arrive in Phase 8; the design tokens and the
- * Tailwind preset are shared from here from Phase 1 onward.
+ * Shared UI package exports. Tokens live in ./styles/tokens.css and Tailwind
+ * mappings in ../tailwind-preset.ts.
  */
-export {};
+export { cn } from "./lib/cn";
+export { SourceBadge } from "./components/SourceBadge";
+export { Money, formatInr } from "./components/Money";
+export * from "./components/Primitives";

@@ -74,12 +74,12 @@ export type SupplierLinkParams = z.infer<typeof supplierLinkParamsSchema>;
 export const settingsMapSchema = z.record(z.string(), z.unknown());
 export type SettingsMap = z.infer<typeof settingsMapSchema>;
 
-export const emailSchema = z.object({
+export const emailMessageSchema = z.object({
   to: z.string().email(),
   subject: z.string().min(1).max(300),
   body: z.string().min(1),
 });
-export type EmailMessage = z.infer<typeof emailSchema>;
+export type EmailMessage = z.infer<typeof emailMessageSchema>;
 
 export const usageEntrySchema = z.object({
   provider: z.string().min(1),
