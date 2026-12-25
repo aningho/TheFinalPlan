@@ -71,6 +71,8 @@ insert into public.settings (key, value, description, category, is_public, revie
   ('cluster_radius_km', '30'::jsonb, 'Places within this radius can join the same cluster.', 'planner', false, null),
   ('cluster_min_places', '2'::jsonb, 'Minimum places for a cluster to count as a hub candidate.', 'planner', false, null),
   ('places_max_requests_per_job', '6'::jsonb, 'Maximum Google Places search requests for one plan job.', 'places', false, null),
+  ('activity_visit_minutes', '90'::jsonb, 'Default minutes spent at one activity stop.', 'planner', false, null),
+  ('activity_travel_buffer_minutes', '15'::jsonb, 'Default minutes allowed between two activity stops.', 'planner', false, null),
 
   -- Cache setting
   ('places_cache_ttl_hours', '24'::jsonb, 'Hours a hydrated Google Places cache entry stays fresh (confirm against Google terms).', 'places', false, null)
