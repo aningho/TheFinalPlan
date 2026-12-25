@@ -17,24 +17,6 @@ begin
 end;
 $$;
 
-create or replace function public.is_admin()
-returns boolean
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select exists (
-    select 1
-    from public.profiles p
-    where p.id = auth.uid()
-      and p.role = 'admin'
-      and coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
-  );
-$$;
-
-grant execute on function public.is_admin() to authenticated, anon;
-
 -- ---------------------------------------------------------------------------
 -- Tables
 -- ---------------------------------------------------------------------------
@@ -379,6 +361,29 @@ create table public.fx_rates (
   fetched_at timestamptz not null default now(),
   primary key (base, quote)
 );
+
+-- ---------------------------------------------------------------------------
+-- Admin helper (must be created AFTER public.profiles exists: SQL functions
+-- resolve table references at CREATE FUNCTION time)
+-- ---------------------------------------------------------------------------
+
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.profiles p
+    where p.id = auth.uid()
+      and p.role = 'admin'
+      and coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
+  );
+$$;
+
+grant execute on function public.is_admin() to authenticated, anon;
 
 -- ---------------------------------------------------------------------------
 -- updated_at triggers
