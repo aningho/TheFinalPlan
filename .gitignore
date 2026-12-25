@@ -26,3 +26,6 @@ yarn-debug.log*
 yarn-error.log*
 .vercel
 *.tsbuildinfo
+
+# accidental nested workspace
+untitled-project/
