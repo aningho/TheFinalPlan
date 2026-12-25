@@ -31,4 +31,19 @@ pnpm test:e2e
 Environment variable names are listed in `apps/web/.env.example` and `apps/admin/.env.example`.
 The owner creates the values; see `docs/DEPLOY.md` and `docs/OWNER_MANUAL_STEPS.md`.
 
-See `docs/OPEN_QUESTIONS.md` for decisions that need the owner's attention.
+Playwright (`pnpm test:e2e`) always runs the admin-without-MFA gate and the public home smoke test.
+The full user/admin booking flows need a live Supabase project and credentials; they skip unless
+`E2E_LIVE=true` and the documented `E2E_ADMIN_*` env vars are set (see `docs/OPEN_QUESTIONS.md`).
+
+## Docs
+
+- `docs/AUDIT.md` — what was kept, reused or removed from the old WanderWise repo
+- `docs/DECISIONS.md` — every default taken while converting
+- `docs/OPEN_QUESTIONS.md` — owner decisions still needed
+- `docs/LIVE_VS_ESTIMATE.md` — source tags for every value
+- `docs/SUPPLIER_LINKS.md` — templates, placeholders, TEST LINK verification
+- `docs/GOOGLE_TERMS.md` — what we store, cache, hydrate and attribute
+- `docs/DEPLOY.md` — Vercel projects, env var names per app
+- `docs/OWNER_MANUAL_STEPS.md` — the owner's checklist
+- `docs/DESIGN_SYSTEM.md` — tokens, fonts, badges, accessibility
+

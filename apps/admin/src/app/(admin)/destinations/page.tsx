@@ -48,7 +48,7 @@ function DestinationForm({ destination }: { destination?: DestinationRecord }) {
             id={`country-${prefix}`}
             name="country_code"
             required
-            placeholder="VN"
+            placeholder="CC"
             defaultValue={destination?.country_code ?? ""}
             maxLength={3}
           />
@@ -69,7 +69,7 @@ function DestinationForm({ destination }: { destination?: DestinationRecord }) {
             id={`currency-${prefix}`}
             name="currency"
             required
-            placeholder="VND"
+            placeholder="CUR"
             defaultValue={destination?.currency ?? ""}
             maxLength={3}
           />
@@ -102,7 +102,7 @@ export default async function AdminDestinationsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Destinations"
-        description="Vietnam is one row here. Adding another country later is rows only — no code change."
+        description="Each destination is one row here. Adding another country later is rows only — no code change."
       />
       <Alert tone="info">
         Hub hints are only name suggestions for the planner: hub coordinates and centre place ids

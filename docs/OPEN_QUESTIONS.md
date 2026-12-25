@@ -26,3 +26,15 @@ These are NOT decided by the code. Each one needs the owner's attention before p
    available while building. Request/response handling follows each vendor's documented
    current API shapes and is covered by mocked unit tests; run the owner checklist with real
    keys before publishing plans.
+9. **Migrations must be applied in order** (`0001` → `0002` → `0003`) before `seed.sql`. The
+   public-cache RPCs and the atomic `create_booking_request` RPC are required for the user site
+   to cache Places/FX data and create requests without a service-role key.
+10. **E2E credentials.** The Playwright user/admin flow specs require a live Supabase project
+   with email confirmation off (or confirmed users), a published plan, and an admin with TOTP
+   already enrolled plus `E2E_LIVE`, `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD` and
+   `E2E_ADMIN_TOTP_SECRET`. Without them those specs skip; the admin-gate and home smoke specs
+   always run.
+11. **Passport key rotation.** `PASSPORT_ENC_KEY` has no rotation flow yet; losing or changing the
+   key makes previously saved passport numbers unreadable (admin page then shows "Not available").
+12. **Brand placeholders.** `BRAND.supportEmail` and `BRAND.domainPlaceholder` are placeholders in
+   `packages/core/src/config/brand.ts`; update them once with the real support address and domain.
