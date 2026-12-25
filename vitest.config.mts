@@ -1,14 +1,9 @@
-import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
+// Unit tests cover the pure engines and the fake-provider workflows only.
 export default defineConfig({
-  resolve: {
-    alias: {
-      "@": fileURLToPath(new URL(".", import.meta.url)),
-    },
-  },
   test: {
     environment: "node",
-    include: ["tests/**/*.test.ts"],
+    include: ["packages/**/__tests__/**/*.test.ts", "tests/unit/**/*.test.ts"],
   },
 });

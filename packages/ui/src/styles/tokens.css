@@ -1,0 +1,42 @@
+/*
+ * TripBroker design tokens — one light theme, shared by both apps.
+ * Values live here only; Tailwind maps them via tailwind-preset.ts.
+ */
+:root {
+  color-scheme: light;
+
+  --color-bg: #faf8f4;
+  --color-surface: #ffffff;
+  --color-ink: #1a1f24;
+  --color-muted: #5a626b;
+  --color-border: #e4ded3;
+
+  --color-teal: #0e7c66;
+  --color-teal-dark: #0a5e4d;
+  --color-teal-soft: #e6f4f0;
+  --color-on-primary: #ffffff;
+
+  --color-amber: #f2a413;
+  --color-amber-soft: #fff4dc;
+  --color-amber-ink: #7a4e00;
+
+  --color-navy: #1b2a41;
+  --color-navy-soft: #e8edf4;
+  --color-gold: #b8892b;
+  --color-gold-soft: #f6edd9;
+
+  --color-success: #1e7a3c;
+  --color-success-soft: #e7f5ec;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fdeceb;
+
+  --color-live: #1e7a3c;
+  --color-live-soft: #e7f5ec;
+  --color-web: #1f5fa8;
+  --color-web-soft: #e8f1fb;
+  --color-estimate: #7a4e00;
+  --color-estimate-soft: #fff4dc;
+
+  --radius-card: 16px;
+  --touch-min: 44px;
+}
