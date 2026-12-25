@@ -3,6 +3,7 @@ import { Fraunces, Inter } from "next/font/google";
 import "@tripbroker/ui/tokens.css";
 import "./globals.css";
 import { BRAND } from "@tripbroker/core";
+import { THEME_COLOR } from "@tripbroker/ui/theme";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FAF8F4",
+  themeColor: THEME_COLOR,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
