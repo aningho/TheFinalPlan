@@ -4,10 +4,10 @@
  * deterministically by rating and review volume. The stored item name is our
  * own neutral label; the Google display name is hydrated separately.
  */
-import type { PlanItem } from "../schemas/plan";
+import type { PlanDay, PlanItem } from "../schemas/plan";
 import { minutesToHhmm } from "../utils/time";
 import { sortPlacesForVisit } from "./cluster";
-import type { DayPlan, PlannerPlace } from "./types";
+import type { PlannerPlace } from "./types";
 
 export type FillDaysHub = { id: string; name: string; activityPlaceIds: string[] };
 
@@ -23,7 +23,7 @@ export type FillDaysInput = {
   activityTravelMinutes: number;
 };
 
-export function fillDays(input: FillDaysInput): DayPlan[] {
+export function fillDays(input: FillDaysInput): PlanDay[] {
   const { durationDays } = input;
   if (!Number.isInteger(durationDays) || durationDays <= 0) return [];
 
@@ -50,7 +50,7 @@ export function fillDays(input: FillDaysInput): DayPlan[] {
     remaining.set(hub.id, sortPlacesForVisit(pool));
   }
 
-  const days: DayPlan[] = [];
+  const days: PlanDay[] = [];
   for (let dayNumber = 1; dayNumber <= durationDays; dayNumber += 1) {
     const range = ranges.find((entry) => dayNumber >= entry.from && dayNumber <= entry.to) ?? null;
     const hub = range?.hub ?? null;

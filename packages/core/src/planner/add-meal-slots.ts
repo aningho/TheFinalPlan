@@ -4,9 +4,9 @@
  * restaurant candidate the slot is still added without a place_id (never an
  * invented business).
  */
-import type { MealType, PlanItem } from "../schemas/plan";
+import type { MealType, PlanDay, PlanItem } from "../schemas/plan";
 import { sortPlacesForVisit } from "./cluster";
-import type { DayPlan, PlannerPlace } from "./types";
+import type { PlannerPlace } from "./types";
 
 const MEAL_ORDER: MealType[] = ["breakfast", "lunch", "dinner"];
 const MEAL_LABELS: Record<MealType, string> = {
@@ -16,19 +16,21 @@ const MEAL_LABELS: Record<MealType, string> = {
 };
 
 export type AddMealSlotsInput = {
-  days: DayPlan[];
+  days: PlanDay[];
   restaurantsByHub: Map<string, PlannerPlace[]>;
   mealSlotTimes: Record<string, string>;
   fallbackRestaurants?: PlannerPlace[];
 };
 
-export function addMealSlots(input: AddMealSlotsInput): DayPlan[] {
+export function addMealSlots(input: AddMealSlotsInput): PlanDay[] {
   const cursors = new Map<string, number>();
 
   return input.days.map((day) => {
-    const key = day.hubId ?? "__no_hub__";
+    const hubId = day.hubId ?? null;
+    const hubName = day.hubName ?? null;
+    const key = hubId ?? "__no_hub__";
     const candidates = sortPlacesForVisit(
-      (day.hubId ? input.restaurantsByHub.get(day.hubId) : undefined) ??
+      (hubId ? input.restaurantsByHub.get(hubId) : undefined) ??
         input.fallbackRestaurants ??
         [],
     );
@@ -51,8 +53,8 @@ export function addMealSlots(input: AddMealSlotsInput): DayPlan[] {
         placeId: place?.id ?? null,
         name: MEAL_LABELS[meal],
         notes: null,
-        hubId: day.hubId,
-        hubName: day.hubName,
+        hubId,
+        hubName,
         mealType: meal,
         startTime: time,
         endTime: null,
@@ -70,6 +72,6 @@ export function addMealSlots(input: AddMealSlotsInput): DayPlan[] {
       )
       .map((entry, position) => ({ ...entry.item, position }));
 
-    return { ...day, items: combined };
+    return { ...day, hubId, hubName, items: combined };
   });
 }

@@ -1,0 +1,12 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/plan-jobs",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/cron/emails",
+      "schedule": "* * * * *"
+    }
+  ]
+}
