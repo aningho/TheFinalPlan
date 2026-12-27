@@ -5,7 +5,7 @@
  */
 import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isAdminWithMfa } from "@tripbroker/core";
+import { canAccessAdmin, mfaRequiredFromEnv } from "@tripbroker/core";
 import { getAdminClient, getSupabaseServer } from "./supabase";
 
 export type AdminContext =
@@ -20,6 +20,7 @@ export type AdminContext =
       fullName: string | null;
       supabase: SupabaseClient;
       admin: SupabaseClient;
+      mfaDisabled: boolean;
     };
 
 export async function getAdminContext(): Promise<AdminContext> {
@@ -39,11 +40,12 @@ export async function getAdminContext(): Promise<AdminContext> {
   const currentLevel = aalResult.data?.currentLevel ?? "aal1";
   const nextLevel = aalResult.data?.nextLevel ?? currentLevel;
   const fullName = profileResult.data?.full_name ?? null;
+  const requireMfa = mfaRequiredFromEnv(process.env.ADMIN_REQUIRE_MFA);
 
   if (role !== "admin") {
     return { status: "not_admin", userId: user.id, email: user.email ?? null };
   }
-  if (!isAdminWithMfa({ role, aal: currentLevel })) {
+  if (!canAccessAdmin({ role, aal: currentLevel, requireMfa })) {
     return { status: "mfa_required", userId: user.id };
   }
   void nextLevel;
@@ -57,6 +59,7 @@ export async function getAdminContext(): Promise<AdminContext> {
     fullName,
     supabase,
     admin,
+    mfaDisabled: !requireMfa,
   };
 }
 

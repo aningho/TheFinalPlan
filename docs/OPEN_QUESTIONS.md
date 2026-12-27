@@ -38,3 +38,7 @@ These are NOT decided by the code. Each one needs the owner's attention before p
    key makes previously saved passport numbers unreadable (admin page then shows "Not available").
 12. **Brand placeholders.** `BRAND.supportEmail` and `BRAND.domainPlaceholder` are placeholders in
    `packages/core/src/config/brand.ts`; update them once with the real support address and domain.
+13. **MFA is temporarily disabled for development.** The owner set `ADMIN_REQUIRE_MFA=false` in the
+   admin app for now. TOTP MFA is free on Supabase Auth; before production or sharing the admin
+   account, set `ADMIN_REQUIRE_MFA=true`, enrol TOTP at `/mfa`, and confirm `/mfa` is enforced.
+   While the flag is false, anyone with the admin password has full admin access.

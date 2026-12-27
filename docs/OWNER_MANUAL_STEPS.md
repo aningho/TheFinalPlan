@@ -38,7 +38,8 @@ Everything here is data or dashboard work only the owner can do. No secrets belo
 Use `apps/web/.env.example` and `apps/admin/.env.example` as the checklists.
 
 - Both apps: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- Admin app only (SERVER ONLY): `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`, `CRON_SECRET`
+- Admin app only (SERVER ONLY): `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`, `CRON_SECRET`,
+  `ADMIN_REQUIRE_MFA` (`false` only while MFA is deferred for development; default `true`)
 - Server-only in both: `GOOGLE_MAPS_API_KEY`, `ROUTES_PROVIDER` (default `google`; optional
   `OSRM_BASE_URL`, `OSRM_PROFILE`, `OSRM_USER_AGENT`, `OSRM_TIMEOUT_MS` for `osrm`),
   `GEMINI_API_KEY`, `GROQ_API_KEY`, `LLM_PRIMARY`, `LLM_FALLBACK`, `GEMINI_MODEL`, `GROQ_MODEL`,

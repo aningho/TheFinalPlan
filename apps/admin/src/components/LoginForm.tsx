@@ -2,8 +2,8 @@
 
 /*
  * Admin sign-in form (Supabase email + password). After a successful password
- * sign-in it checks the MFA assurance level and sends the user to /mfa when a
- * TOTP step is still required.
+ * sign-in it opens the admin root; the server-side admin layout decides whether
+ * the session needs MFA (/mfa redirect) or can enter (ADMIN_REQUIRE_MFA).
  */
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -34,12 +34,7 @@ export function LoginForm() {
         setError(authErrorMessage(signInError));
         return;
       }
-      const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
-        router.replace("/mfa");
-      } else {
-        router.replace("/");
-      }
+      router.replace("/");
       router.refresh();
     } finally {
       setBusy(false);

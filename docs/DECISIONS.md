@@ -105,6 +105,13 @@ Decisions recorded where the brief left room. Change them freely; nothing here i
   `brand.ts` once with real domains.
 - **Hero/copy** contains no destination data; all destination names come from the DB (`destinations`).
 
+- **Temporary MFA-off mode (owner request).** `apps/admin` reads `ADMIN_REQUIRE_MFA` (default
+  `true`). When set to `false`, the server admin gate still requires `profiles.role = 'admin'`
+  but does not require `aal2`; the admin layout shows an amber warning banner on every page and
+  the default remains strict. Database RLS policies (`is_admin()`) still require `aal2` — the
+  admin app's server-side operations use the service-role client, so nothing else was weakened.
+  The owner plans to enrol TOTP when ready; switching the flag back to `true` restores MFA.
+
 ## Known limits / things to review
 
 1. Live Google Routes / Places / Gemini / Groq / Tavily / Resend requests were not exercised with

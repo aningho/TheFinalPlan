@@ -109,6 +109,8 @@ Server-only:
 - `PASSPORT_ENC_KEY`
 - `OPEN_METEO_API_KEY`, `OPEN_METEO_BASE_URL` (optional)
 - `WEATHER_ENABLED`
+- `ADMIN_REQUIRE_MFA` (`true` default — requires TOTP aal2; set `false` only as a temporary
+  development shortcut; role = admin is still required and a warning banner shows in the UI)
 
 Per-app name lists are in `apps/web/.env.example` and `apps/admin/.env.example` (names only, no
 values). `.env*.local` is gitignored.

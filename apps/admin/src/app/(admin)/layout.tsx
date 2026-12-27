@@ -51,6 +51,15 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             </Link>
           ))}
         </nav>
+        {ctx.mfaDisabled ? (
+          <div className="border-b border-accent/50 bg-accent-soft text-accent-ink">
+            <div className="mx-auto max-w-6xl px-4 py-2 text-sm">
+              <strong>Temporary mode: two-step verification (MFA) is off.</strong> Anyone with the
+              admin password has full access. Set <code>ADMIN_REQUIRE_MFA=true</code> and enrol TOTP
+              at <Link href="/mfa" className="underline">/mfa</Link> before production.
+            </div>
+          </div>
+        ) : null}
         {showBanner ? (
           <div className="bg-danger text-white">
             <div className="mx-auto max-w-6xl px-4 py-2 text-sm">

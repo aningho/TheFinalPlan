@@ -9,6 +9,26 @@ export function isAdminWithMfa(profile: ProfileGate): boolean {
   return Boolean(profile && profile.role === "admin" && profile.aal === "aal2");
 }
 
+/**
+ * Server-side admin gate. Role 'admin' is always required. MFA (aal2) is
+ * required unless the deployment explicitly sets ADMIN_REQUIRE_MFA=false for a
+ * temporary period; the default is strict.
+ */
+export function canAccessAdmin(input: {
+  role?: string | null;
+  aal?: string | null;
+  requireMfa?: boolean;
+}): boolean {
+  if (input.role !== "admin") return false;
+  if (input.requireMfa === false) return true;
+  return input.aal === "aal2";
+}
+
+/** Reads the ADMIN_REQUIRE_MFA flag; anything other than explicit "false" means true. */
+export function mfaRequiredFromEnv(value: string | undefined): boolean {
+  return (value ?? "").trim().toLowerCase() !== "false";
+}
+
 /** Customers may cancel their own request only while it is still 'new'. */
 export function canCancelBookingRequest(input: {
   status: string;

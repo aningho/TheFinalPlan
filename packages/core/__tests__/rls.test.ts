@@ -3,12 +3,14 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  canAccessAdmin,
   canAccessOwnedRow,
   canCancelBookingRequest,
   canChangeRole,
   canReadPlan,
   canReadSetting,
   isAdminWithMfa,
+  mfaRequiredFromEnv,
 } from "../src/auth/rls";
 
 describe("RLS helper logic", () => {
@@ -17,6 +19,18 @@ describe("RLS helper logic", () => {
     expect(isAdminWithMfa({ role: "admin", aal: "aal1" })).toBe(false);
     expect(isAdminWithMfa({ role: "user", aal: "aal2" })).toBe(false);
     expect(isAdminWithMfa(null)).toBe(false);
+  });
+
+  it("supports a temporary MFA-off mode while still requiring the admin role", () => {
+    expect(mfaRequiredFromEnv(undefined)).toBe(true);
+    expect(mfaRequiredFromEnv("true")).toBe(true);
+    expect(mfaRequiredFromEnv("TRUE")).toBe(true);
+    expect(mfaRequiredFromEnv("false")).toBe(false);
+    expect(canAccessAdmin({ role: "admin", aal: "aal1", requireMfa: true })).toBe(false);
+    expect(canAccessAdmin({ role: "admin", aal: "aal1", requireMfa: false })).toBe(true);
+    expect(canAccessAdmin({ role: "admin", aal: "aal2", requireMfa: true })).toBe(true);
+    expect(canAccessAdmin({ role: "user", aal: "aal2", requireMfa: false })).toBe(false);
+    expect(canAccessAdmin({ role: "user", aal: "aal1", requireMfa: false })).toBe(false);
   });
 
   it("allows cancellation only for the owner while status is new", () => {
