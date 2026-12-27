@@ -59,11 +59,15 @@ so workspace TypeScript packages compile inside each app. The pnpm lockfile live
 
 `apps/admin/vercel.json` declares two cron jobs, both protected by `CRON_SECRET`:
 
-- `/api/cron/plan-jobs` (every minute) — ticks up to two unfinished planner jobs by one step each.
-- `/api/cron/emails` (every minute) — sends due `email_outbox` rows through Resend with retries.
+- `/api/cron/plan-jobs` (daily `0 2 * * *`) — ticks up to two unfinished planner jobs by one step each.
+- `/api/cron/emails` (daily `0 3 * * *`) — sends due `email_outbox` rows through Resend with retries.
 
-> Vercel Hobby cron frequency is much lower than Pro; on Hobby, planner jobs/outbox emails may need
-> manual ticking (the admin Generate button already ticks until done). See `OPEN_QUESTIONS.md`.
+Vercel automatically sends `Authorization: Bearer $CRON_SECRET` on cron invocations when the
+`CRON_SECRET` env var is set in the admin project; the routes also accept an `x-cron-secret`
+header. Schedules are daily because **Vercel Hobby only allows cron jobs once per day**; on Pro
+you can change both schedules back to `* * * * *`. On Hobby, the admin **Generate** button still
+ticks planner jobs to completion immediately; queued emails can be flushed manually with
+`curl -H "Authorization: Bearer <CRON_SECRET>" https://<admin-domain>/api/cron/emails`.
 
 ## Environment variable names (values set by the owner, never committed)
 
