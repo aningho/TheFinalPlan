@@ -9,6 +9,7 @@ Everything here is data or dashboard work only the owner can do. No secrets belo
    - `supabase/migrations/0001_init.sql`
    - `supabase/migrations/0002_public_cache_rpcs.sql`
    - `supabase/migrations/0003_create_booking_request_rpc.sql`
+   - `supabase/migrations/0004_admin_bootstrap.sql`
    - `supabase/seed.sql`
 3. In Authentication settings:
    - Enable Email; set Site URL and Redirect URLs for both app domains and `localhost` (for each
@@ -28,6 +29,7 @@ Everything here is data or dashboard work only the owner can do. No secrets belo
    where id = '<owner-auth-user-uuid>';
    ```
 3. Sign in at `<admin-domain>/login`, then complete TOTP enrolment/verification at `/mfa`.
+   Supabase's TOTP MFA API is free and enabled on all projects by default (no paid plan needed).
    Every admin page checks `profiles.role = 'admin'` **and** MFA assurance level `aal2` on the
    server.
 

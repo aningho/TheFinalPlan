@@ -438,7 +438,11 @@ returns trigger
 language plpgsql
 as $$
 begin
-  if new.role is distinct from old.role and not public.is_admin() then
+  -- auth.uid() is null in SQL-editor / service-role contexts (owner bootstrap);
+  -- a signed-in user can never change a role unless they are an MFA-verified admin.
+  if new.role is distinct from old.role
+     and auth.uid() is not null
+     and not public.is_admin() then
     raise exception 'Only an admin with MFA may change roles';
   end if;
   return new;

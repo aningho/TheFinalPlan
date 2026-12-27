@@ -29,12 +29,15 @@ Run the SQL files in order in the Supabase SQL editor (or with the Supabase CLI)
 3. `supabase/migrations/0003_create_booking_request_rpc.sql` — atomic `create_booking_request` RPC
    that inserts the request, its items, a timeline event, an audit row and admin email-outbox rows
    for `auth.uid()`.
-4. `supabase/seed.sql` — one destination row, the six draft plan shells, placeholder settings
+4. `supabase/migrations/0004_admin_bootstrap.sql` — allows the first admin promotion from the SQL
+   editor (auth.uid() null) while still blocking signed-in non-admins from changing roles.
+5. `supabase/seed.sql` — one destination row, the six draft plan shells, placeholder settings
    (reviewed_at = null), and unverified supplier link templates.
 
-Then in Supabase Auth: enable Email, enable **MFA (TOTP)**, set Site URL / Redirect URLs for both
+Then in Supabase Auth: enable Email, set Site URL / Redirect URLs for both
 app domains and localhost, and point the recovery / confirmation links at
-`<web-domain>/auth/callback`. Add custom SMTP before real users arrive.
+`<web-domain>/auth/callback`. Add custom SMTP before real users arrive. TOTP MFA is part of
+Supabase Auth on all projects (free) and needs no extra plan.
 
 ## Vercel project settings (for each app)
 
